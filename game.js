@@ -242,6 +242,9 @@
   let introList = [], introIdx = 0, introLevel = 0;
   let menuFx = [];
   let endTime = 0;
+  let press = null;       // gedrückter Finger (für den versteckten Eltern-Knopf)
+  let gate = null;        // Eltern-Rechenaufgabe
+  const SUN_X = () => W - 40, SUN_Y = 23, HOLD = 2;
 
   const rnd = (a, b) => a + Math.random() * (b - a);
   const cols = () => (G ? G.cols : COLS);
@@ -757,8 +760,29 @@
     const px = ((e.clientX - r.left) * dpr - offX) / scale;
     const py = (e.clientY - r.top) * dpr / scale;
     if (!portrait) tap(px, py);
+    press = screen === 'title' && Math.hypot(px - SUN_X(), py - SUN_Y) < 36 ? { t: T } : null;
   }
   cv.addEventListener('pointerdown', pointer);
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => cv.addEventListener(ev, () => { press = null; }));
+
+  // ---------- Eltern-Freischaltung: Sonne im Startbildschirm 2 s gedrückt halten ----------
+  function openGate() {
+    const a = 6 + Math.floor(Math.random() * 4), b = 5 + Math.floor(Math.random() * 5), sum = a + b;
+    const opts = [sum];
+    while (opts.length < 3) { const v = sum + (Math.random() < 0.5 ? -1 : 1) * (1 + Math.floor(Math.random() * 3)); if (!opts.includes(v)) opts.push(v); }
+    opts.sort(() => Math.random() - 0.5);
+    gate = { a, b, sum, opts };
+    Snd.play('click');
+    screen = 'parent';
+  }
+  function unlockAll() {
+    save.max = NL; padSave(); store();
+    Snd.play('win');
+    mapWorld = WORLDS.length - 1;
+    screen = 'map';
+    confetti(menuFx, 60);
+    menuFx.push({ kind: 'txt', text: 'Alle Welten sind frei!', x: W / 2, y: H / 2, vx: 0, vy: -8, g: 0, life: 2.5, max: 2.5, color: '#ffd93b', size: 22 });
+  }
   ['touchend', 'click'].forEach((ev) => document.addEventListener(ev, () => Snd.init(), { passive: true }));
   document.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
   document.addEventListener('gesturestart', (e) => e.preventDefault());
@@ -1297,6 +1321,27 @@
     txt('Die frechen Gemüse-Diebe', tx, H * 0.22 + 30, 15, '#fff', 'center', '#1d1a2f', 4);
     roundBtn(tx, H * 0.58, Math.min(36, H * 0.14), '#46c03f', 'play', () => { screen = 'map'; });
     roundBtn(W - 26, H - 26, 16, '#a056dc', 'sound', () => Snd.setSound(!save.sound), !save.sound);
+    if (press) {
+      const f = Math.min(1, (T - press.t) / HOLD);
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(SUN_X(), SUN_Y, 30, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2); ctx.stroke();
+    }
+  }
+  function drawParent() {
+    drawTitle();
+    buttons = [];
+    dim(0.5);
+    const ph = Math.min(200, H - 16), p = panel(300, ph);
+    txt('Für Eltern', W / 2, p.y + 24, 18, '#ffd93b');
+    txt('Alle Welten freischalten?', W / 2, p.y + 50, 12, '#5a3a00', 'center', null);
+    txt('Wie viel ist ' + gate.a + ' + ' + gate.b + '?', W / 2, p.y + 80, 16, '#fff');
+    gate.opts.forEach((v, i) => {
+      const bx = W / 2 - 105 + i * 75, by = p.y + 102;
+      rrect(bx, by, 60, 40, 10, '#ffd93b', '#1d1a2f', 2.5);
+      txt(String(v), bx + 30, by + 21, 18, '#fff');
+      button(bx, by, 60, 40, () => { if (v === gate.sum) unlockAll(); else { Snd.play('nope'); screen = 'title'; } });
+    });
+    roundBtn(p.x + 300 - 22, p.y + 22, 13, '#2f86e0', 'home', () => { screen = 'title'; });
   }
 
   function mapNodes() {
@@ -1391,6 +1436,7 @@
     else if (screen === 'win') drawWin();
     else if (screen === 'lose') drawLose();
     else if (screen === 'sheet') drawSheet();
+    else if (screen === 'parent') drawParent();
     drawFx(menuFx);
     ctx.restore();
   }
@@ -1400,6 +1446,7 @@
     if (screen === 'play' && G && !G.paused && !SHOT) update(dt);
     else if (G && (screen === 'win' || screen === 'lose')) G.fx = updateFx(G.fx, dt);
     menuFx = updateFx(menuFx, dt);
+    if (press && screen === 'title' && T - press.t >= HOLD) { press = null; openGate(); }
     if ((screen === 'title' || screen === 'map') && Snd.musicWanted) Snd.music(false);
   }
 
@@ -1508,6 +1555,9 @@
     if (kind === 'title') screen = 'title';
     else if (kind === 'map') screen = 'map';
     else if (kind === 'sheet') screen = 'sheet';
+    else if (kind === 'parent') openGate();
+    else if (kind === 'unlock') { save.max = 3; unlockAll(); }
+    else if (kind === 'hold') { screen = 'title'; press = { t: -1.2 }; }
     else if (kind === 'intro') { introLevel = lvl; mapWorld = worldOf(lvl); introList = LEVELS[lvl].intro.slice(); introIdx = +(qs.get('idx') || 0); screen = 'intro'; }
     else {
       if (kind === 'tut') save.stars[0] = 0;
