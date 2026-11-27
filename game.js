@@ -31,9 +31,11 @@
     frostblume: { name: 'Frost-Blume', cost: 125, cd: 8, hp: 6,  rate: 2.2, info: 'Spuckt Schneeflocken. Getroffene Tiere frieren kurz ein!' },
     kokoskanone: { name: 'Kokos-Kanone', cost: 175, cd: 8, hp: 7, rate: 3.2, info: 'BUMM! Schießt dicke Kokosnüsse – die zählen dreifach!' },
     perlmuschel: { name: 'Perlmuschel', cost: 50, cd: 5, hp: 5, info: 'Macht glänzende Perlen-Taler. Tippe sie an!' },
-    seestern: { name: 'Seestern-Werfer', cost: 150, cd: 7, hp: 6, rate: 2, info: 'Wirft Seesterne, die durch alle Tiere der Bahn sausen!' }
+    seestern: { name: 'Seestern-Werfer', cost: 150, cd: 7, hp: 6, rate: 2, info: 'Wirft Seesterne, die durch alle Tiere der Bahn sausen!' },
+    glutblume: { name: 'Glutblume', cost: 50, cd: 5, hp: 5, info: 'Macht warme Glut-Taler. Tippe sie an!' },
+    spritzlilie: { name: 'Spritz-Lilie', cost: 150, cd: 7, hp: 6, rate: 1.5, info: 'Spritzt Wasser! Feuer-Tiere werden davon doppelt schnell satt.' }
   };
-  PLANTS.sonne.role = PLANTS.mondblume.role = PLANTS.perlmuschel.role = 'sun';
+  PLANTS.sonne.role = PLANTS.mondblume.role = PLANTS.perlmuschel.role = PLANTS.glutblume.role = 'sun';
   const ANIMALS = {
     schnecke:  { name: 'Schnecke Schnecki', hp: 3,  speed: 5.5, bite: 1,   info: 'Ganz langsam unterwegs.' },
     hase:      { name: 'Hase Hoppel',       hp: 4,  speed: 9,   bite: 1,   hop: true, info: 'Hüpft flink zu den Karotten.' },
@@ -65,6 +67,13 @@
     krake: { name: 'Krake Klara', hp: 95, speed: 3, bite: 3.5, boss: true, power: 'grab', every: 8, swim: true, info: 'Die Königin der Tiefsee! Sie schnappt sich Pflanzen mit ihren Armen.' }
   });
   const W5 = ['perlmuschel', 'schnapp', 'seestern', 'doppel', 'kaktus', 'blubber', 'kirsche', 'atompilz'];
+  Object.assign(ANIMALS, {
+    salamander: { name: 'Feuersalamander Sami', hp: 4, speed: 11, bite: 1, fire: true, info: 'Flink wie ein Funke! Wasser macht ihn schnell satt.' },
+    lavaschnecke: { name: 'Lava-Schnecke Glut', hp: 10, speed: 3.5, bite: 1, fire: true, info: 'Langsam, aber zäh – ihr Haus glüht wie Lava.' },
+    kaefer: { name: 'Glühkäfer Gloria', hp: 4, speed: 10, bite: 1, fly: true, info: 'Fliegt über die ersten Pflanzen und leuchtet am Po!' },
+    drache: { name: 'Lava-Drache Funki', hp: 105, speed: 3, bite: 3.5, boss: true, fire: true, power: 'stomp', every: 8, info: 'Der Herr des Vulkans! Wenn er stampft, sind die Pflanzen in seiner Bahn kurz benommen.' }
+  });
+  const W6 = ['glutblume', 'schnapp', 'spritzlilie', 'doppel', 'kaktus', 'frostblume', 'kirsche', 'atompilz'];
   const W2 = ['mondblume', 'schnapp', 'doppel', 'kaktus', 'blubber', 'mampfi', 'kirsche', 'atompilz'];
   const LEVELS = [
     { plants: ['sonne', 'schnapp'], intro: [{ plant: 'schnapp' }, { plant: 'sonne' }, { animal: 'schnecke' }], waves: { schnecke: 5 }, first: 18, gap: 12 },
@@ -120,7 +129,18 @@
     { plants: W5, intro: [], waves: { tintenfisch: 4, kugelfisch: 3, krabbe: 3 }, first: 15, gap: 7.8 },
     { plants: W5, intro: [], waves: { leuchtfisch: 4, tintenfisch: 4, kugelfisch: 3 }, first: 16, gap: 7.5 },
     { plants: W5, intro: [], waves: { leuchtfisch: 4, tintenfisch: 3, kugelfisch: 3, schildkroete: 3, pinguin: 2 }, first: 16, gap: 7 },
-    { plants: W5, intro: [{ animal: 'krake' }], waves: { leuchtfisch: 4, tintenfisch: 3, kugelfisch: 3, krabbe: 3 }, first: 15, gap: 6.8, boss: 'krake' }
+    { plants: W5, intro: [{ animal: 'krake' }], waves: { leuchtfisch: 4, tintenfisch: 3, kugelfisch: 3, krabbe: 3 }, first: 15, gap: 6.8, boss: 'krake' },
+    // Welt 6: Lava
+    { plants: W6, intro: [{ plant: 'glutblume' }, { animal: 'salamander' }], waves: { salamander: 4, schnecke: 3 }, first: 16, gap: 9.1 },
+    { plants: W6, intro: [{ plant: 'spritzlilie' }], waves: { salamander: 3, krabbe: 3, hase: 3 }, first: 16, gap: 8.6 },
+    { plants: W6, intro: [{ animal: 'lavaschnecke' }], waves: { lavaschnecke: 3, salamander: 3, igel: 2 }, first: 16, gap: 8.4 },
+    { plants: W6, intro: [{ animal: 'kaefer' }], waves: { kaefer: 3, salamander: 3, lavaschnecke: 2 }, first: 16, gap: 8.4 },
+    { plants: W6, intro: [], waves: { kaefer: 3, lavaschnecke: 3, ziege: 3 }, first: 15, gap: 8 },
+    { plants: W6, intro: [], waves: { salamander: 5, kaefer: 3, schildkroete: 2 }, first: 15, gap: 7.6 },
+    { plants: W6, intro: [], waves: { lavaschnecke: 4, kaefer: 3, salamander: 3, eisbaerkind: 1 }, first: 15, gap: 7.4 },
+    { plants: W6, intro: [], waves: { salamander: 4, kaefer: 4, lavaschnecke: 3 }, first: 16, gap: 7.1 },
+    { plants: W6, intro: [], waves: { salamander: 4, kaefer: 3, lavaschnecke: 3, waschbaer: 3, robbe: 2 }, first: 16, gap: 6.6 },
+    { plants: W6, intro: [{ animal: 'drache' }], waves: { salamander: 4, kaefer: 3, lavaschnecke: 3, krabbe: 3 }, first: 15, gap: 6.4, boss: 'drache' }
   ];
   const NL = LEVELS.length;
 
@@ -135,16 +155,19 @@
     strand: { sky: ['#5cc8ff', '#c8f0ff'], back: ['#5cc8ff', '#d8f6ff'], grass: ['#f6dea0', '#efd28e', '#3fb6e0', '#36a8d6', '#e2c27a'],
       hills: ['#f3d998', '#ebcc84', '#e8cf8c', '#d9b86e'], map: 'rgba(246,222,160,0.55)', path: '#3fb6e0', node: '#ffd08a', orb: 'sun', sunRate: 1, sea: true, wave: true, hud: 'krabbe' },
     meer: { sky: ['#1f6aa8', '#0f4a82'], back: ['#2a86c4', '#0b3a6e'], grass: ['#4f8fb8', '#4785ae', '#21547f', '#1d4d76', '#3d7aa3'],
-      hills: ['#1f5f86', '#1a5378', '#174a6b', '#2e9a8a'], map: 'rgba(16,60,105,0.55)', path: '#9fe8ff', node: '#9fe8ff', water: true, coin: 'perle', sunRate: 1.3, ambient: 'bubbles', hud: 'leuchtfisch' }
+      hills: ['#1f5f86', '#1a5378', '#174a6b', '#2e9a8a'], map: 'rgba(16,60,105,0.55)', path: '#9fe8ff', node: '#9fe8ff', water: true, coin: 'perle', sunRate: 1.3, ambient: 'bubbles', hud: 'leuchtfisch' },
+    lava: { sky: ['#3a1824', '#a8402a'], back: ['#2e1420', '#b8442a'], grass: ['#5e4c50', '#544347', '#ff6a1f', '#e8521a', '#7e666a'],
+      hills: ['#3a2a30', '#30222a', '#2a1e24', '#ff8a2a'], map: 'rgba(50,25,30,0.55)', path: '#ff9a3a', node: '#ffb36b', volcano: true, coin: 'glut', sunRate: 1.2, ambient: 'embers', cloud: 'rgba(120,100,110,0.7)', erupt: true, hud: 'salamander' }
   };
   const WORLDS = [
     { name: 'Sonnen-Garten', done: 'Garten gerettet!', theme: THEMES.garden },
     { name: 'Nacht-Garten', done: 'Nacht-Garten gerettet!', theme: THEMES.night },
     { name: 'Eiswelt', done: 'Eiswelt gerettet!', theme: THEMES.eis },
     { name: 'Strandwelt', done: 'Strand gerettet!', theme: THEMES.strand },
-    { name: 'Unterwasserwelt', done: 'Tiefsee gerettet!', theme: THEMES.meer }
+    { name: 'Unterwasserwelt', done: 'Tiefsee gerettet!', theme: THEMES.meer },
+    { name: 'Lava-Welt', done: 'Vulkan gerettet!', theme: THEMES.lava }
   ];
-  const SOON = 'Lava-Welt';
+  const SOON = null;      // nächste geplante Welt (null = alle fertig)
   const worldOf = (n) => Math.floor(n / 10);
   LEVELS.forEach((L, i) => { L.world = worldOf(i); L.theme = WORLDS[L.world].theme; });
 
@@ -230,6 +253,10 @@
         case 'hop': this.tone(380, 0.22, 'sine', 0.12, 980); break;
         case 'freeze': [1568, 2093, 2637].forEach((f, i) => this.tone(f, 0.14, 'triangle', 0.05, f * 1.1, i * 0.05)); break;
         case 'plopp': this.tone(480, 0.1, 'square', 0.07, 900); break;
+        case 'rumble': this.noise(1.2, 0.28, 0, 220); this.tone(70, 1, 'sawtooth', 0.06, 40); break;
+        case 'stomp': this.noise(0.35, 0.3, 0, 260); this.tone(90, 0.3, 'sine', 0.2, 45); break;
+        case 'thud': this.noise(0.15, 0.15, 0, 400); break;
+        case 'spritz': this.noise(0.18, 0.12, 0, 2500); break;
         case 'ink': this.noise(0.25, 0.2, 0, 500); this.tone(220, 0.15, 'sine', 0.1, 120); break;
         case 'puff': this.tone(260, 0.3, 'sine', 0.16, 720); break;
         case 'grab': this.tone(180, 0.5, 'sawtooth', 0.05, 90); this.tone(500, 0.12, 'square', 0.05, 900, 0.45); break;
@@ -309,7 +336,7 @@
       spawn: buildSpawns(L), si: 0, sel: null, cd: {}, endT: 0, result: null, paused: false,
       speedF: Math.max(0.75, 1 - 0.08 * fails), banner: 0, bannerText: '', cols: COLS,
       tut: (n === 0 && !save.stars[0]) ? 0 : -1, stars: 0, shake: {}, booms: [], quake: 0,
-      balls: [], grabs: [], wave: null, waveT: L.theme.wave ? 28 : 0
+      balls: [], grabs: [], rocks: [], eruptT: L.theme.erupt ? 22 : 0, wave: null, waveT: L.theme.wave ? 28 : 0
     };
     let changed = false;
     for (const t of L.plants) if (!save.seen.includes(t)) { save.seen.push(t); changed = true; }
@@ -370,9 +397,28 @@
     if (G.tut === 2) G.tut = -1;
   }
 
+  // Vulkan: Glut-Steine blockieren ein Feld, antippen gibt +25
+  function rockAt(r, c) { return G.rocks.some((k) => k.r === r && k.c === c); }
+  function collectRock(k) {
+    if (k.dead) return;
+    k.dead = true;
+    G.suns.push({ x: cellX(k.c), y: rowY(k.r), ty: 0, vy: 0, state: 'fly', life: 1, val: 25 });
+    Snd.play('sunTap');
+  }
+  function erupt() {
+    G.banner = 1.8; G.bannerText = 'Der Vulkan bricht aus!';
+    Snd.play('rumble');
+    G.quake = Math.max(G.quake, 0.7);
+    const free = [];
+    for (let r = 0; r < LANES; r++) for (let c = 1; c < G.cols; c++) if (!G.grid[r][c] && !rockAt(r, c)) free.push([r, c]);
+    for (let n = LANES > 3 ? 3 : 2; n > 0 && free.length; n--) {
+      const [r, c] = free.splice(Math.floor(Math.random() * free.length), 1)[0];
+      G.rocks.push({ r, c, t: -n * 0.25, dur: 1.1, life: 8, landed: false });
+    }
+  }
   function canPlace(type) { return G.sun >= PLANTS[type].cost && !(G.cd[type] > 0); }
   function placePlant(type, r, c) {
-    if (G.grid[r][c] || !canPlace(type)) return false;
+    if (G.grid[r][c] || !canPlace(type) || rockAt(r, c)) return false;
     const d = PLANTS[type];
     G.sun -= d.cost;
     G.cd[type] = d.cd;
@@ -436,13 +482,15 @@
     p.anim = Math.max(0, p.anim - dt);
     p.flash = Math.max(0, p.flash - dt * 3);
     if (p.inkT > 0) p.inkT -= dt;
-    if (p.frozenT > 0 || p.inkT > 0) { if (p.frozenT > 0) p.frozenT -= dt; return; }
+    if (p.stunT > 0) p.stunT -= dt;
+    if (p.frozenT > 0 || p.inkT > 0 || p.stunT > 0) { if (p.frozenT > 0) p.frozenT -= dt; return; }
     p.t -= dt;
     const x = cellX(p.col);
     switch (p.type) {
       case 'sonne':
       case 'mondblume':
       case 'perlmuschel':
+      case 'glutblume':
         if (p.t <= 0) { p.t = p.type === 'mondblume' ? 13 : 11; dropSun(x, rowY(p.row)); p.anim = 0.4; }
         break;
       case 'schnapp':
@@ -464,6 +512,13 @@
           p.t = PLANTS.seestern.rate; p.anim = 0.3;
           G.shots.push({ kind: 'star', row: p.row, x: x + 12, vx: 160, pierce: true, hits: [] });
           Snd.play('shoot');
+        }
+        break;
+      case 'spritzlilie':
+        if (p.t <= 0 && enemyAhead(p.row, x)) {
+          p.t = PLANTS.spritzlilie.rate; p.anim = 0.25;
+          G.shots.push({ kind: 'water', row: p.row, x: x + 14, vx: 190 });
+          Snd.play('spritz');
         }
         break;
       case 'kokoskanone':
@@ -523,7 +578,7 @@
       if (!a.shield) G.fx.push({ kind: 'spr', spr: 'berry', x: a.x - 8, y: rowY(a.row) - 22, vx: 40, vy: -90, g: 200, life: 1, max: 1, sc: 1.6 });
       return;
     }
-    a.hp -= (s.kind === 'coconut' ? 3 : 1) * (ANIMALS[a.type].armor ? 0.5 : 1); a.flash = 1;
+    a.hp -= (s.kind === 'coconut' ? 3 : s.kind === 'water' && ANIMALS[a.type].fire ? 2 : 1) * (ANIMALS[a.type].armor ? 0.5 : 1); a.flash = 1;
     if (s.kind === 'snow') { a.frozenT = ANIMALS[a.type].boss ? 0.5 : 1.5; Snd.play('freeze'); }
     if (ANIMALS[a.type].roll && !a.rolled && a.hp > 0) { a.rolled = true; Snd.play('roll'); }
     if (ANIMALS[a.type].puff && !a.puffed && a.hp > 0) {
@@ -532,7 +587,7 @@
     }
     if (s.kind === 'bubble') a.slowT = 4;
     Snd.play('hit');
-    const col = s.kind === 'bubble' ? '#9fe8ff' : s.kind === 'snow' ? '#e8f8ff' : '#ee3b52';
+    const col = s.kind === 'bubble' || s.kind === 'water' ? '#9fe8ff' : s.kind === 'snow' ? '#e8f8ff' : '#ee3b52';
     for (let i = 0; i < 5; i++) G.fx.push({ kind: 'px', x: s.x, y: rowY(a.row) - 4, vx: rnd(-40, 40), vy: rnd(-60, 0), g: 150, life: 0.4, max: 0.4, color: col, size: 2 });
     if (a.hp <= 0) defeat(a, s.kind);
   }
@@ -561,6 +616,14 @@
     return null;
   }
   function bossPower(a, kind) {
+    if (kind === 'stomp') {
+      Snd.play('stomp');
+      G.quake = Math.max(G.quake, 0.5);
+      G.fx.push({ kind: 'txt', text: 'STAMPF!', x: a.x, y: rowY(a.row) - 56, vx: 0, vy: -18, g: 0, life: 1, max: 1, color: '#ffb36b', size: 16 });
+      for (let i = 0; i < 10; i++) G.fx.push({ kind: 'px', x: a.x + rnd(-20, 20), y: rowBottom(a.row) - 2, vx: rnd(-60, 60), vy: rnd(-70, -20), g: 200, life: 0.6, max: 0.6, color: i % 2 ? '#7e666a' : '#ff9a1f', size: 3 });
+      for (let c = 0; c < G.cols; c++) { const p = G.grid[a.row][c]; if (p && cellX(c) < a.x) p.stunT = 2; }
+      return;
+    }
     if (kind === 'grab') {
       const p = frontPlant(a);
       if (!p) return;
@@ -771,6 +834,16 @@
       }
     }
     G.grabs = G.grabs.filter((g) => g.t < g.dur);
+    if (G.eruptT > 0) { G.eruptT -= dt; if (G.eruptT <= 0) { erupt(); G.eruptT = rnd(24, 28); } }
+    for (const k of G.rocks) {
+      k.t += dt;
+      if (!k.landed && k.t >= k.dur) {
+        k.landed = true; Snd.play('thud');
+        for (let i = 0; i < 8; i++) G.fx.push({ kind: 'px', x: cellX(k.c), y: rowY(k.r) + 6, vx: rnd(-50, 50), vy: rnd(-80, -20), g: 200, life: 0.5, max: 0.5, color: i % 2 ? '#ff9a1f' : '#ffe36b', size: 3 });
+      }
+      if (k.landed) { k.life -= dt; if (k.life <= 0) k.dead = true; }
+    }
+    G.rocks = G.rocks.filter((k) => !k.dead);
     for (const b of G.booms) b.t += dt;
     G.booms = G.booms.filter((b) => b.t < b.dur);
     if (G.quake > 0) G.quake = Math.max(0, G.quake - dt);
@@ -794,6 +867,7 @@
     let best = null, bd = 26;
     for (const s of G.suns) { if (s.state === 'fly') continue; const d = Math.hypot(s.x - x, s.y - y); if (d < bd) { bd = d; best = s; } }
     if (best) { collectSun(best); return; }
+    for (const k of G.rocks) if (k.landed && Math.hypot(cellX(k.c) - x, rowY(k.r) + 4 - y) < 24) { collectRock(k); return; }
     if (y >= TOP && y < TOP + LANES * CELL && x >= FX && x < fieldR()) {
       const r = Math.floor((y - TOP) / CELL), c = Math.floor((x - FX) / CELL), p = G.grid[r][c];
       if (G.sel === 'shovel') {
@@ -996,7 +1070,8 @@
       }
       return;
     }
-    ctx.fillStyle = 'rgba(255,255,255,0.8)';
+    if (th.volcano) drawVolcano(W - 70, TOP, 0.55);
+    ctx.fillStyle = th.cloud || 'rgba(255,255,255,0.8)';
     for (let i = 0; i < 4; i++) {
       const x = ((i * 170 + T * 6) % (W + 80)) - 40;
       ctx.beginPath(); ctx.ellipse(x, 10 + (i % 2) * 8, 18, 6, 0, 0, Math.PI * 2); ctx.ellipse(x + 12, 7 + (i % 2) * 8, 12, 6, 0, 0, Math.PI * 2); ctx.fill();
@@ -1055,8 +1130,8 @@
       for (let i = 0; i < 5; i++) { const x = W * (0.1 + i * 0.22) + Math.sin(T * 0.4 + i) * 10; ctx.beginPath(); ctx.moveTo(x - 14, 0); ctx.lineTo(x + 14, 0); ctx.lineTo(x + 50, H * 0.75); ctx.lineTo(x - 10, H * 0.75); ctx.closePath(); ctx.fill(); }
     }
     else {
-      spr('sun', sx, onMap ? 44 : 50, ss);
-      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      if (th.volcano) drawVolcano(W * 0.72, H * 0.6, 1.6); else spr('sun', sx, onMap ? 44 : 50, ss);
+      ctx.fillStyle = th.cloud || 'rgba(255,255,255,0.85)';
       for (let i = 0; i < 5; i++) {
         const x = ((i * 150 + T * 8) % (W + 100)) - 50, y = 20 + (i % 3) * 18;
         ctx.beginPath(); ctx.ellipse(x, y, 24, 8, 0, 0, Math.PI * 2); ctx.ellipse(x + 16, y - 4, 16, 8, 0, 0, Math.PI * 2); ctx.fill();
@@ -1087,6 +1162,14 @@
   }
   function drawAmbient(th, x0, y0, h, n) {
     if (th.ambient === 'fireflies') drawFireflies(x0, y0, h, n);
+    else if (th.ambient === 'embers') {
+      for (let i = 0; i < n * 2; i++) {
+        const x = x0 + ((i * 59.3) % (W - x0)) + Math.sin(T * 1.6 + i) * 6;
+        const y = y0 + h - ((T * (12 + (i % 4) * 4) + i * 31.7) % h);
+        ctx.fillStyle = i % 3 ? 'rgba(255,150,40,0.85)' : 'rgba(255,225,90,0.9)';
+        ctx.beginPath(); ctx.arc(x, y, 1 + (i % 3) * 0.5, 0, Math.PI * 2); ctx.fill();
+      }
+    }
     else if (th.ambient === 'bubbles') {
       ctx.strokeStyle = 'rgba(210,245,255,0.7)'; ctx.lineWidth = 1.2;
       for (let i = 0; i < n * 2; i++) {
@@ -1129,6 +1212,7 @@
     if (p.type === 'doppel' && p.anim > 0) name = 'doppel2';
     if (p.type === 'kokoskanone' && p.anim > 0) { name = 'kokoskanone2'; o.sx = 0.92; }
     if (p.type === 'seestern' && p.anim > 0) name = 'seestern2';
+    if (p.type === 'spritzlilie' && p.anim > 0) name = 'spritzlilie2';
     if (p.type === 'kirsche' || p.type === 'atompilz') {
       const f = 1 - Math.max(0, p.t) / PLANTS[p.type].fuse;
       o.sx = o.sy = 1 + f * (p.type === 'atompilz' ? 0.35 : 0.25) + Math.sin(T * 25) * 0.04 * f;
@@ -1143,6 +1227,9 @@
     ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.beginPath(); ctx.ellipse(x, yb - 1, 13, 3.5, 0, 0, Math.PI * 2); ctx.fill();
     spr(name, x, yb, 2, o);
     if (p.frozenT > 0) spr('eisblock', x, yb + 2, 2.05, { alpha: Math.min(1, p.frozenT * 2) });
+    if (p.stunT > 0) {
+      for (let i = 0; i < 3; i++) { const a = T * 5 + i * 2.1; spr('star', x + Math.cos(a) * 12, yb - 38 + Math.sin(a) * 4, 0.7, { center: true }); }
+    }
     if (p.inkT > 0) {
       ctx.globalAlpha = Math.min(0.85, p.inkT * 1.5); ctx.fillStyle = '#2a2440';
       [[-6, -26, 7], [5, -30, 6], [2, -18, 8], [-8, -14, 5], [9, -16, 5]].forEach(([dx, dy, r]) => { ctx.beginPath(); ctx.arc(x + dx, yb + dy, r, 0, Math.PI * 2); ctx.fill(); });
@@ -1171,7 +1258,7 @@
     if (a.state === 'flee') o.rot = -0.15;
     if (d.slide && !a.slid && a.state === 'walk') { name = 'pinguin2'; o.rot = 0; }
     if (d.shield && !a.shield) name = 'robbe2';
-    if (d.fly) { name = a.landed || a.state !== 'walk' ? 'moewe2' : 'moewe'; if (name === 'moewe') o.rot = 0; }
+    if (d.fly && a.type === 'moewe') { name = a.landed || a.state !== 'walk' ? 'moewe2' : 'moewe'; if (name === 'moewe') o.rot = 0; }
     if (a.pushT > 0 && a.state === 'walk') o.rot = 0.3;
     if (d.puff && a.puffed) name = 'kugelfisch2';
     if (d.swim && a.state === 'walk') o.rot = Math.sin(a.t * 4) * 0.08;
@@ -1204,6 +1291,7 @@
       if (s.kind === 'berry') spr('berry', s.x, y, 2, { center: true });
       else if (s.kind === 'snow') spr('schneeflocke', s.x, y, 1.7, { center: true, rot: T * 5 });
       else if (s.kind === 'coconut') spr('kokosnuss', s.x, y, 2.3, { center: true, rot: T * 8 });
+      else if (s.kind === 'water') spr('tropfen', s.x, y, 2.2, { center: true });
       else if (s.kind === 'star') spr('seesternwurf', s.x, y, 2, { center: true, rot: T * 10 });
       else spr('bubble', s.x, y + Math.sin(T * 8 + s.x) * 2, 1.6, { center: true });
     }
@@ -1261,6 +1349,39 @@
     }
   }
 
+  // Vulkan (x = Mitte, by = Fuß, s = Größe); spuckt Lava, solange Glut-Steine fliegen
+  function drawVolcano(x, by, s) {
+    const h = 30 * s, w = 34 * s, top = by - h;
+    const busy = screen === 'play' && G && G.rocks && G.rocks.some((k) => !k.landed);
+    const glow = ctx.createRadialGradient(x, top, 2, x, top, 22 * s * (busy ? 1.6 : 1));
+    glow.addColorStop(0, 'rgba(255,170,60,0.7)'); glow.addColorStop(1, 'rgba(255,120,40,0)');
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(x, top, 22 * s * (busy ? 1.6 : 1), 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#3a2228'; ctx.strokeStyle = '#1d1a2f'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x - w, by); ctx.lineTo(x - 7 * s, top); ctx.lineTo(x + 7 * s, top); ctx.lineTo(x + w, by); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ff7a1f';
+    ctx.beginPath(); ctx.moveTo(x - 6 * s, top); ctx.quadraticCurveTo(x - 4 * s, top + h * 0.4, x - 9 * s, top + h * 0.7); ctx.lineTo(x - 5 * s, top + h * 0.72); ctx.quadraticCurveTo(x - 1 * s, top + h * 0.35, x + 2 * s, top); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ffd93b'; ctx.beginPath(); ctx.ellipse(x, top, 7 * s, 2 * s, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(140,120,130,0.75)';
+    for (let i = 0; i < 3; i++) { const k = (T * 0.35 + i / 3) % 1; ctx.beginPath(); ctx.arc(x + Math.sin(k * 6 + i) * 4 * s + k * 10 * s, top - k * 24 * s, (3 + k * 5) * s * 0.6, 0, Math.PI * 2); ctx.fill(); }
+    if (busy) for (let i = 0; i < 6; i++) { const k = (T * 2 + i / 6) % 1; ctx.fillStyle = i % 2 ? '#ffd93b' : '#ff6a1f'; ctx.beginPath(); ctx.arc(x + (i - 2.5) * 4 * s * k, top - Math.sin(k * Math.PI) * 18 * s, 1.6 * s, 0, Math.PI * 2); ctx.fill(); }
+  }
+  function drawRocks() {
+    for (const k of G.rocks) {
+      if (k.t < 0) continue;
+      const x1 = cellX(k.c), y1 = rowY(k.r) + 6;
+      if (!k.landed) {
+        const f = k.t / k.dur, x0 = W - 70, y0 = TOP - 16;
+        const x = x0 + (x1 - x0) * f, y = y0 + (y1 - y0) * f - Math.sin(f * Math.PI) * 70;
+        spr('glutstein', x, y, 1.6, { center: true, rot: T * 6 });
+        continue;
+      }
+      if (k.life < 2 && Math.floor(T * 6) % 2 === 0) continue;
+      const g = ctx.createRadialGradient(x1, y1, 2, x1, y1, 20);
+      g.addColorStop(0, 'rgba(255,170,60,' + (0.45 + Math.sin(T * 5) * 0.15) + ')'); g.addColorStop(1, 'rgba(255,120,40,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x1, y1, 20, 0, Math.PI * 2); ctx.fill();
+      spr('glutstein', x1, y1, 2, { center: true });
+    }
+  }
   function drawWave(t) {
     const f = t < 0.7 ? t / 0.7 : 1 - (t - 0.7) / 0.7;
     const front = W - (W - FX - CELL * 0.5) * Math.sin(f * Math.PI / 2);
@@ -1354,6 +1475,7 @@
       spr('kanonenkugel', b.x0 + (b.x1 - b.x0) * f, b.y0 + (b.y1 - b.y0) * f - Math.sin(Math.PI * f) * 60, 2.4, { center: true });
     }
     if (G.wave) drawWave(G.wave.t);
+    drawRocks();
     for (const g of G.grabs) {
       // Krakenarm: streckt sich zur Pflanze und zieht sie weg
       const f = g.t < 0.5 ? g.t / 0.5 : 1 - (g.t - 0.5) / 0.5;
@@ -1406,7 +1528,7 @@
     const t = T - endTime;
     txt(bossLvl ? WORLDS[G.L.world].done : 'Super!', W / 2, p.y + 26, bossLvl ? 22 : 26, '#ffd93b');
     if (bossLvl && !last) txt('Neue Welt: ' + WORLDS[G.L.world + 1].name + '!', W / 2, p.y + 50, 11, '#5a3a00', 'center', null);
-    if (bossLvl && last) txt('Bald kommt die ' + SOON + '!', W / 2, p.y + 50, 11, '#5a3a00', 'center', null);
+    if (bossLvl && last) txt(SOON ? 'Bald kommt die ' + SOON + '!' : 'Du hast alle Welten gerettet!', W / 2, p.y + 50, 11, '#5a3a00', 'center', null);
     for (let i = 0; i < 3; i++) {
       const appear = t > 0.4 + i * 0.35;
       if (appear && !G['st' + i]) { G['st' + i] = true; if (i < G.stars) Snd.play('star'); }
@@ -1513,7 +1635,7 @@
       const nb = (mapWorld + 1) * 10, open = save.max > nb, pulse = open && !save.stars[nb] ? Math.sin(T * 5) * 2 : 0;
       roundBtn(W - 24, 22, 15 + pulse, open ? '#5b4fd6' : '#9aa0aa', 'play', () => { if (open) mapWorld++; else Snd.play('nope'); });
       if (!open) spr('lock', W - 24, 46, 1.1);
-    } else txt('Bald: ' + SOON + '!', W - 70, H - 14, 11, '#fff');
+    } else if (SOON) txt('Bald: ' + SOON + '!', W - 70, H - 14, 11, '#fff');
     if (mapWorld > 0) roundBtn(W - 62, 22, 15, '#46c03f', 'back', () => { mapWorld--; });
   }
 
@@ -1608,6 +1730,7 @@
 
   function goodBot() {
     for (const s of G.suns) collectSun(s);
+    for (const k of G.rocks) if (k.landed) collectRock(k);
     const P = G.L.plants, has = (t) => P.includes(t);
     const tryP = (t, r, c) => has(t) && !G.grid[r][c] && canPlace(t) && placePlant(t, r, c);
     const cnt = (r, t) => G.grid[r].filter((p) => p && p.type === t).length;
@@ -1629,6 +1752,7 @@
       if (!cnt(r, 'frostblume') && tryP('frostblume', r, 2)) return;
       if (!cnt(r, 'kokoskanone') && tryP('kokoskanone', r, 2)) return;
       if (!cnt(r, 'seestern') && tryP('seestern', r, 2)) return;
+      if (!cnt(r, 'spritzlilie') && tryP('spritzlilie', r, 2)) return;
       if (!cnt(r, 'mampfi') && tryP('mampfi', r, 3)) return;
       if (!cnt(r, 'kaktus') && G.animals.some((a) => a.row === r && active(a) && ANIMALS[a.type].hp >= 8) && tryP('kaktus', r, 5)) return;
     }
@@ -1639,6 +1763,7 @@
   // "Kind": reagiert langsam, platziert eher zufällig, nutzt nur Sonnenblume + Schnapp (+ manchmal andere)
   function kidBot() {
     for (const s of G.suns) if (Math.random() < 0.7) collectSun(s);
+    for (const k of G.rocks) if (k.landed && Math.random() < 0.4) collectRock(k);
     const SUN = G.L.plants.find((t) => PLANTS[t].role === 'sun');
     const flowers = G.grid.flat().filter((p) => p && p.type === SUN).length;
     const r = Math.floor(Math.random() * LANES);
