@@ -1,7 +1,7 @@
 'use strict';
-// Pixel-Art für Schnapp-Pflanze. Alle Figuren werden hier Pixel für Pixel
-// erzeugt (keine fremden Grafiken). Jede Figur bekommt automatisch eine
-// dunkle Umrandung.
+// Comic-Grafik für Schnapp-Pflanze. Alle Figuren werden hier als Vektor-Zeichnung
+// erzeugt (keine fremden Grafiken) und in der Auflösung gerendert, die das Gerät braucht.
+// Koordinaten in "Einheiten": Figuren 20x20 (Dachs 32x32), unten = Boden, Tiere schauen nach links.
 window.SPR = (function () {
   const P = {
     k: '#1d1a2f', g: '#46c03f', G: '#24823a', l: '#a3e86a', L: '#d4f7a8',
@@ -12,347 +12,411 @@ window.SPR = (function () {
     T: '#a84a20', s: '#ffd3a3', S: '#e0a46c', m: '#8a6e5e', M: '#5e463b',
     e: '#c9ef6e', E: '#8fc23c'
   };
-  const colr = (c) => P[c] || c;
+  const col = (c) => P[c] || c;
+  const INK = '#1d1a2f';
+  const PAD = 1;              // Rand in Einheiten für die Kontur
+  const OUT = 0.5;            // Konturdicke außen (Einheiten)
+  const LINE = 0.3;           // Linien innen (Einheiten)
 
-  function inTri(x, y, ax, ay, bx, by, cx, cy) {
-    const s = (px, py, qx, qy, rx, ry) => (px - rx) * (qy - ry) - (qx - rx) * (py - ry);
-    const d1 = s(x, y, ax, ay, bx, by), d2 = s(x, y, bx, by, cx, cy), d3 = s(x, y, cx, cy, ax, ay);
-    const neg = d1 < 0 || d2 < 0 || d3 < 0, pos = d1 > 0 || d2 > 0 || d3 > 0;
-    return !(neg && pos);
+  // ---------- Zeichen-Helfer (alle Maße in Einheiten) ----------
+  let X = null; // aktueller Canvas-Kontext, auf Einheiten skaliert
+  function grad(cx, cy, r, base, light, dark) {
+    const g = X.createRadialGradient(cx - r * 0.35, cy - r * 0.45, r * 0.05, cx, cy, r * 1.15);
+    g.addColorStop(0, col(light || base)); g.addColorStop(0.55, col(base)); g.addColorStop(1, col(dark || base));
+    return g;
   }
-
-  class Grid {
-    constructor(w, h) { this.w = w; this.h = h; this.a = new Array(w * h).fill(null); }
-    inside(x, y) { return x >= 0 && y >= 0 && x < this.w && y < this.h; }
-    set(x, y, c) { x = Math.floor(x); y = Math.floor(y); if (this.inside(x, y)) this.a[y * this.w + x] = c; return this; }
-    get(x, y) { return this.inside(x, y) ? this.a[y * this.w + x] : null; }
-    // only: true = nur schon gefüllte Pixel, String = nur Pixel dieser Farbe
-    fill(test, c, only) {
-      for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) {
-        const i = y * this.w + x, cur = this.a[i];
-        if (only === true && !cur) continue;
-        if (typeof only === 'string' && cur !== only) continue;
-        if (test(x + 0.5, y + 0.5)) this.a[i] = c;
-      }
-      return this;
-    }
-    ell(cx, cy, rx, ry, c, only) { return this.fill((x, y) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1, c, only); }
-    disc(cx, cy, r, c, only) { return this.ell(cx, cy, r, r, c, only); }
-    rect(x0, y0, w, h, c) { for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) this.set(x, y, c); return this; }
-    tri(ax, ay, bx, by, cx, cy, c, only) { return this.fill((x, y) => inTri(x, y, ax, ay, bx, by, cx, cy), c, only); }
-    ring(cx, cy, r, th, c) { return this.fill((x, y) => { const d = Math.hypot(x - cx, y - cy); return d <= r && d > r - th; }, c); }
-    poly(pts, c) {
-      return this.fill((x, y) => {
-        let ins = false;
-        for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-          const [xi, yi] = pts[i], [xj, yj] = pts[j];
-          if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) ins = !ins;
-        }
-        return ins;
-      }, c);
-    }
-    line(x0, y0, x1, y1, c) {
-      const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
-      let err = dx + dy;
-      for (;;) {
-        this.set(x0, y0, c);
-        if (x0 === x1 && y0 === y1) break;
-        const e2 = 2 * err;
-        if (e2 >= dy) { err += dy; x0 += sx; }
-        if (e2 <= dx) { err += dx; y0 += sy; }
-      }
-      return this;
-    }
-    // Zähne: oberster und unterster Pixel der Farbe col in den Spalten xs wird weiß
-    teeth(xs, col) {
-      for (const x of xs) {
-        let top = -1, bot = -1;
-        for (let y = 0; y < this.h; y++) if (this.get(x, y) === col) { if (top < 0) top = y; bot = y; }
-        if (top >= 0) this.set(x, top, 'w');
-        if (bot > top) this.set(x, bot, 'w');
-      }
-      return this;
-    }
-    outline(c) {
-      const out = this.a.slice();
-      for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) {
-        if (this.a[y * this.w + x]) continue;
-        if (this.get(x + 1, y) || this.get(x - 1, y) || this.get(x, y + 1) || this.get(x, y - 1)) out[y * this.w + x] = c;
-      }
-      this.a = out;
-      return this;
-    }
-    canvas() {
-      const cv = document.createElement('canvas');
-      cv.width = this.w; cv.height = this.h;
-      const cx = cv.getContext('2d');
-      for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) {
-        const c = this.a[y * this.w + x];
-        if (!c) continue;
-        cx.fillStyle = colr(c);
-        cx.fillRect(x, y, 1, 1);
-      }
-      return cv;
-    }
+  function fillStroke(fill, line) {
+    X.fillStyle = fill; X.fill();
+    if (line !== false) { X.lineWidth = LINE; X.strokeStyle = INK; X.lineJoin = 'round'; X.stroke(); }
   }
-
-  function mk(w, h, fn, outline = 'k') {
-    const g = new Grid(w, h);
-    fn(g);
-    if (outline) g.outline(outline);
-    return g.canvas();
+  function ell(cx, cy, rx, ry, fill, line, rot) {
+    X.beginPath(); X.ellipse(cx, cy, rx, ry, rot || 0, 0, Math.PI * 2);
+    fillStroke(typeof fill === 'string' ? col(fill) : fill, line);
+  }
+  function ball(cx, cy, rx, ry, base, light, dark, line, rot) {
+    ell(cx, cy, rx, ry, grad(cx, cy, Math.max(rx, ry), base, light, dark), line, rot);
+  }
+  function poly(pts, fill, line) {
+    X.beginPath(); pts.forEach(([x, y], i) => (i ? X.lineTo(x, y) : X.moveTo(x, y))); X.closePath();
+    fillStroke(typeof fill === 'string' ? col(fill) : fill, line);
+  }
+  function stroke(pts, color, w, close) {
+    X.beginPath(); pts.forEach(([x, y], i) => (i ? X.lineTo(x, y) : X.moveTo(x, y))); if (close) X.closePath();
+    X.lineWidth = w || LINE; X.strokeStyle = col(color || INK); X.lineCap = 'round'; X.lineJoin = 'round'; X.stroke();
+  }
+  function arcLine(cx, cy, r, a0, a1, color, w) {
+    X.beginPath(); X.arc(cx, cy, r, a0, a1);
+    X.lineWidth = w || LINE; X.strokeStyle = col(color || INK); X.lineCap = 'round'; X.stroke();
+  }
+  function shine(cx, cy, rx, ry, a, rot) { X.save(); X.globalAlpha = a || 0.55; ell(cx, cy, rx, ry, '#ffffff', false, rot === undefined ? -0.5 : rot); X.restore(); }
+  function eye(cx, cy, r, lx, ly) {
+    ell(cx, cy, r * 0.85, r, '#ffffff');
+    ell(cx + (lx || 0) * r * 0.35, cy + (ly || 0) * r * 0.3, r * 0.48, r * 0.58, INK, false);
+    ell(cx + (lx || 0) * r * 0.35 + r * 0.18, cy + (ly || 0) * r * 0.3 - r * 0.25, r * 0.17, r * 0.17, '#ffffff', false);
+  }
+  function dot(cx, cy, r, c) { ell(cx, cy, r, r * 1.15, c || INK, false); ell(cx + r * 0.3, cy - r * 0.4, r * 0.32, r * 0.32, '#ffffff', false); }
+  function blush(cx, cy, r) { X.save(); X.globalAlpha = 0.6; ell(cx, cy, r, r * 0.6, 'p', false); X.restore(); }
+  function clipEll(cx, cy, rx, ry, fn) { X.save(); X.beginPath(); X.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); X.clip(); fn(); X.restore(); }
+  function leaf(cx, cy, len, ang, c) {
+    X.save(); X.translate(cx, cy); X.rotate(ang);
+    X.beginPath(); X.moveTo(0, 0); X.quadraticCurveTo(len * 0.5, -len * 0.42, len, 0); X.quadraticCurveTo(len * 0.5, len * 0.42, 0, 0);
+    const g = X.createLinearGradient(0, -len * 0.4, 0, len * 0.4); g.addColorStop(0, col('L')); g.addColorStop(1, col(c || 'g'));
+    fillStroke(g);
+    stroke([[len * 0.1, 0], [len * 0.8, 0]], 'G', 0.18);
+    X.restore();
   }
 
   // ---------- Bauteile ----------
-  function pot(g) {
-    g.rect(5, 15, 10, 2, 't'); g.rect(6, 17, 8, 2, 'T');
-    g.set(6, 15, 'o'); g.set(7, 15, 'o'); g.set(6, 16, 'o');
+  function pot() {
+    const g = X.createLinearGradient(6, 0, 14, 0); g.addColorStop(0, col('o')); g.addColorStop(0.5, col('t')); g.addColorStop(1, col('T'));
+    poly([[6.2, 16.6], [13.8, 16.6], [13, 19.3], [7, 19.3]], g);
+    X.beginPath(); X.roundRect ? X.roundRect(5, 15.1, 10, 1.9, 0.6) : X.rect(5, 15.1, 10, 1.9);
+    const g2 = X.createLinearGradient(0, 15, 0, 17); g2.addColorStop(0, '#f39a63'); g2.addColorStop(1, col('t'));
+    fillStroke(g2);
+    shine(6.6, 15.7, 0.9, 0.3, 0.5, 0);
   }
-  function stem(g) {
-    g.rect(9, 11, 2, 5, 'G');
-    g.ell(5.8, 13.4, 3.1, 1.4, 'l'); g.ell(14.2, 13.4, 3.1, 1.4, 'l');
-    g.set(4, 13, 'L'); g.set(15, 13, 'L');
+  function stem(x) {
+    x = x || 10;
+    stroke([[x, 16], [x, 12.5], [x - 0.6, 10]], 'G', 1.6);
+    stroke([[x, 16], [x, 12.5], [x - 0.6, 10]], 'g', 0.9);
+    leaf(x - 0.2, 14.2, 5, Math.PI + 0.35);
+    leaf(x + 0.2, 14.2, 5, -0.35);
   }
 
   // ---------- Pflanzen ----------
   function schnapp(open) {
-    return mk(20, 20, (g) => {
-      stem(g);
-      g.disc(9, 8, 6.3, 'G'); g.disc(8.6, 7.4, 5.9, 'g');
-      g.disc(5.2, 5.4, 1.15, 'o'); g.disc(4.4, 10.2, 1, 'o'); g.disc(8.6, 12.4, 1, 'o'); g.disc(9.6, 2.6, 0.9, 'o');
-      g.set(4, 7, 'L'); g.set(6, 3, 'L');
-      const m = open ? 6 : 3.4;
-      g.tri(8.6, 8.3, 17, 8.3 - m, 17, 8.3 + m + 0.4, 'R', true);
-      g.fill((x, y) => inTri(x, y, 8.6, 8.3, 17, 8.3 - m, 17, 8.3 + m + 0.4) && x > 13.6, null, true);
-      g.ell(12, 9.4 + (open ? 1.6 : 0.8), 1.8, 0.9, 'p', 'R');
-      g.teeth([10, 12], 'R');
-      g.disc(8, 4.6, 1.7, 'w'); g.set(8, 4, 'k'); g.set(8, 5, 'k');
-      pot(g);
-    });
+    stem(10);
+    const cx = 9, cy = 8, r = 6.3, vx = 10.2, vy = 8.6;
+    const th = open ? 0.95 : 0.6;
+    const pU = [cx + Math.cos(-th) * r, cy + Math.sin(-th) * r], pL = [cx + Math.cos(th) * r, cy + Math.sin(th) * r];
+    // Rachen
+    X.beginPath(); X.moveTo(vx, vy); X.lineTo(pU[0] - 0.4, pU[1] + 0.3); X.quadraticCurveTo(cx + r * 0.7, cy, pL[0] - 0.4, pL[1] - 0.3); X.closePath();
+    const gm = X.createRadialGradient(vx + 1, vy, 0.2, vx + 2, vy, 4); gm.addColorStop(0, '#5e0f22'); gm.addColorStop(1, col('R'));
+    fillStroke(gm);
+    X.save(); X.clip(); ell(vx + 2.6, vy + (open ? 2.2 : 1.2), 2.4, 1.1, 'p', false); X.restore();
+    // Kopf
+    X.beginPath(); X.moveTo(vx, vy); X.lineTo(pU[0], pU[1]); X.arc(cx, cy, r, -th, th, true); X.closePath();
+    fillStroke(grad(cx, cy, r, 'g', 'L', 'G'));
+    X.save(); X.clip();
+    ell(5.1, 5.6, 1.15, 1.25, 'o', false); ell(4.2, 10.4, 1, 1.05, 'o', false); ell(8.4, 12.7, 1, 0.9, 'o', false); ell(9.6, 2.6, 0.9, 0.8, 'o', false); ell(12.4, 3.8, 0.7, 0.65, 'o', false);
+    shine(5.6, 3.6, 1.6, 0.8, 0.45);
+    X.restore();
+    // Zähne
+    const tooth = (ax, ay, bx, by, n, down) => {
+      for (let i = 0; i < n; i++) {
+        const t = 0.3 + i * 0.27, x = ax + (bx - ax) * t, y = ay + (by - ay) * t;
+        poly([[x - 0.75, y], [x + 0.75, y], [x + 0.15, y + (down ? 1.5 : -1.5)]], '#ffffff', true);
+      }
+    };
+    tooth(vx, vy, pU[0], pU[1], 3, true);
+    tooth(vx, vy, pL[0], pL[1], 3, false);
+    eye(7.8, 4.6, 1.9, 0.5, 0.1);
+    pot();
   }
   function mampfi(chew) {
-    return mk(20, 20, (g) => {
-      g.ell(4.5, 17, 3.8, 1.6, 'G'); g.ell(15.5, 17, 3.8, 1.6, 'G'); g.ell(10, 17.4, 3.2, 1.4, 'l');
-      g.disc(9.5, 10, 7.4, 'U'); g.disc(9, 9.3, 7, 'u');
-      g.disc(5.4, 6, 1.2, 'v'); g.disc(4.2, 12, 1.1, 'v'); g.disc(9.4, 3.6, 1, 'v'); g.disc(8.2, 15, 1, 'v');
-      if (!chew) {
-        g.tri(8, 10, 19, 1.5, 19, 18.5, 'R', true);
-        g.fill((x, y) => inTri(x, y, 8, 10, 19, 1.5, 19, 18.5) && x > 13.8, null, true);
-        g.ell(11.6, 12, 2.4, 1.2, 'p', 'R');
-        g.teeth([10, 12], 'R');
-        g.disc(7.4, 5.6, 1.9, 'w'); g.set(8, 5, 'k'); g.set(8, 6, 'k');
-      } else {
-        g.disc(13.6, 11.6, 3.6, 'u');
-        g.line(10, 11, 17, 11, 'R');
-        g.set(11, 10, 'w'); g.set(13, 10, 'w'); g.set(15, 10, 'w');
-        g.set(6, 6, 'k'); g.set(7, 5, 'k'); g.set(8, 6, 'k');
-        g.set(15, 13, 'p'); g.set(16, 13, 'p');
+    leaf(9, 17.6, 5.5, Math.PI + 0.15, 'G'); leaf(11, 17.6, 5.5, -0.15, 'G');
+    const cx = 9.4, cy = 9.8, r = 7.3;
+    if (!chew) {
+      const th = 0.8, vx = 9.4, vy = 10.6;
+      const pU = [cx + Math.cos(-th) * r, cy + Math.sin(-th) * r], pL = [cx + Math.cos(th) * r, cy + Math.sin(th) * r];
+      X.beginPath(); X.moveTo(vx, vy); X.lineTo(pU[0] - 0.4, pU[1] + 0.3); X.quadraticCurveTo(cx + r * 0.72, cy + 0.6, pL[0] - 0.4, pL[1] - 0.3); X.closePath();
+      fillStroke(col('R'));
+      X.save(); X.clip(); ell(vx + 3.4, vy + 2.4, 3, 1.4, 'p', false); X.restore();
+      X.beginPath(); X.moveTo(vx, vy); X.lineTo(pU[0], pU[1]); X.arc(cx, cy, r, -th, th, true); X.closePath();
+      fillStroke(grad(cx, cy, r, 'u', 'v', 'U'));
+      X.save(); X.clip();
+      ell(5.2, 6, 1.3, 1.3, 'v', false); ell(4, 12.2, 1.1, 1.1, 'v', false); ell(9.4, 3.4, 1, 1, 'v', false); ell(8, 15.4, 1, 0.9, 'v', false);
+      shine(5.4, 4.6, 1.8, 0.9, 0.4);
+      X.restore();
+      for (let i = 1; i <= 3; i++) {
+        const t = 0.22 + i * 0.2;
+        let x = vx + (pU[0] - vx) * t, y = vy + (pU[1] - vy) * t; poly([[x - 0.65, y], [x + 0.65, y], [x, y + 1.2]], '#ffffff');
+        x = vx + (pL[0] - vx) * t; y = vy + (pL[1] - vy) * t; poly([[x - 0.65, y], [x + 0.65, y], [x, y - 1.2]], '#ffffff');
       }
-    });
+      eye(7, 5.4, 2, 0.5, 0);
+    } else {
+      ball(13.8, 11.6, 3.8, 3.4, 'u', 'v', 'U');
+      ball(cx, cy, r, r, 'u', 'v', 'U');
+      clipEll(cx, cy, r, r, () => { ell(5.2, 6, 1.3, 1.3, 'v', false); ell(4, 12.2, 1.1, 1.1, 'v', false); ell(9.4, 3.4, 1, 1, 'v', false); shine(5.4, 4.6, 1.8, 0.9, 0.4); });
+      X.beginPath(); X.moveTo(10, 11.6); X.bezierCurveTo(12, 10.6, 14, 12.4, 16.6, 11.2);
+      X.lineWidth = 0.45; X.strokeStyle = INK; X.lineCap = 'round'; X.stroke();
+      arcLine(6.4, 6.4, 1.1, Math.PI * 1.1, Math.PI * 1.9, INK, 0.45);
+      blush(14.6, 13.4, 1.3);
+    }
   }
   function blubber(blow) {
-    return mk(20, 20, (g) => {
-      stem(g);
-      for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + 0.3; g.disc(10 + Math.cos(a) * 4.3, 7.6 + Math.sin(a) * 4.3, 2.4, 'C'); }
-      g.disc(10, 7.6, 4.1, 'c');
-      g.set(9, 6, 'k'); g.set(9, 7, 'k'); g.set(12, 6, 'k'); g.set(12, 7, 'k');
-      g.set(8, 9, 'p'); g.set(9, 6 - 1, 'w');
-      if (blow) { g.disc(14.2, 9.2, 1.5, 'R'); g.set(13, 8, 'w'); }
-      else { g.set(13, 9, 'R'); g.set(14, 9, 'R'); }
-      pot(g);
-    });
+    stem(10);
+    for (let i = 0; i < 6; i++) {
+      const a = i * Math.PI / 3 + 0.3;
+      ball(10 + Math.cos(a) * 4.3, 7.6 + Math.sin(a) * 4.3, 2.5, 2.2, 'C', '#8fd0ff', '#1d5fae', true, a);
+    }
+    ball(10, 7.6, 4.2, 4.2, 'c', '#d8f8ff', '#39b6d6');
+    dot(9, 6.4, 0.55); dot(11.8, 6.4, 0.55);
+    blush(8.2, 8.8, 0.9);
+    if (blow) { ell(14.2, 9.2, 1.4, 1.5, 'R'); ell(14.2, 9.4, 0.7, 0.7, '#5e0f22', false); }
+    else ell(13.4, 9.2, 0.7, 0.6, 'R');
+    pot();
   }
   function sonne() {
-    return mk(20, 20, (g) => {
-      stem(g);
-      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.2; g.disc(10 + Math.cos(a) * 4.5, 7.8 + Math.sin(a) * 4.5, 2.3, 'y'); }
-      g.disc(10, 7.8, 4.4, 'Y');
-      g.disc(10, 7.8, 3.6, 'b');
-      g.set(8, 6, 'k'); g.set(12, 6, 'k');
-      g.set(8, 9, 'k'); g.set(9, 10, 'k'); g.set(10, 10, 'k'); g.set(11, 10, 'k'); g.set(12, 9, 'k');
-      g.set(7, 8, 'p'); g.set(13, 8, 'p');
-      pot(g);
-    });
+    stem(10);
+    for (let i = 0; i < 10; i++) {
+      const a = i * Math.PI / 5 + 0.2;
+      ball(10 + Math.cos(a) * 4.6, 7.8 + Math.sin(a) * 4.6, 2.3, 1.25, 'y', '#fff3a0', 'Y', true, a);
+    }
+    ball(10, 7.8, 3.8, 3.8, 'b', '#d99a5a', 'B');
+    dot(8.6, 6.8, 0.5); dot(11.4, 6.8, 0.5);
+    arcLine(10, 8, 1.8, 0.3, Math.PI - 0.3, INK, 0.4);
+    blush(7.6, 8.7, 0.8); blush(12.4, 8.7, 0.8);
+    pot();
   }
   function kaktus() {
-    return mk(20, 20, (g) => {
-      g.ell(3.8, 8.4, 1.9, 3.2, 'G'); g.ell(16.2, 6.6, 1.9, 3.2, 'G');
-      g.rect(4, 10, 2, 2, 'G'); g.rect(14, 8, 2, 2, 'G');
-      g.ell(10, 10, 5.2, 7.6, 'G'); g.ell(9.5, 9.6, 4.6, 7, 'g');
-      [[7, 4], [12, 4], [6, 13], [13, 12], [10, 15], [5, 9], [15, 9]].forEach(([x, y]) => g.set(x, y, 'L'));
-      g.disc(10, 2.4, 1.5, 'p'); g.set(10, 2, 'y');
-      g.disc(7.5, 8, 1.5, 'w'); g.disc(12, 8, 1.5, 'w'); g.set(10, 8, 'g'); g.set(10, 7, 'g');
-      g.set(7, 8, 'k'); g.set(12, 8, 'k');
-      g.set(9, 12, 'k'); g.set(10, 13, 'k'); g.set(11, 12, 'k');
-      pot(g);
-    });
+    const body = (x, y, rx, ry) => ball(x, y, rx, ry, 'g', 'l', 'G');
+    X.beginPath(); X.moveTo(5, 12); X.quadraticCurveTo(3, 12, 3.2, 8); X.lineWidth = 2.6; X.strokeStyle = INK; X.lineCap = 'round'; X.stroke();
+    X.lineWidth = 2; X.strokeStyle = col('g'); X.stroke();
+    X.beginPath(); X.moveTo(15, 10); X.quadraticCurveTo(17, 10, 16.8, 6.2); X.lineWidth = 2.6; X.strokeStyle = INK; X.stroke();
+    X.lineWidth = 2; X.strokeStyle = col('g'); X.stroke();
+    body(10, 10, 5.2, 7.6);
+    clipEll(10, 10, 5.2, 7.6, () => { stroke([[7.4, 3.2], [7.4, 17]], 'G', 0.2); stroke([[12.6, 3.2], [12.6, 17]], 'G', 0.2); shine(7.6, 5, 1, 2.4, 0.35, 0); });
+    [[6, 6], [14, 6], [5.6, 12], [14.4, 12.4], [10, 15.6], [8, 14], [12, 3.8]].forEach(([x, y]) => stroke([[x, y], [x + (x < 10 ? -0.7 : 0.7), y - 0.5]], '#f4ffe0', 0.22));
+    for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5 - Math.PI / 2; ell(10 + Math.cos(a) * 0.9, 2.4 + Math.sin(a) * 0.9, 0.85, 0.85, 'p', true); }
+    ell(10, 2.4, 0.6, 0.6, 'y', false);
+    eye(8, 8, 1.6, 0, 0.6); eye(12, 8, 1.6, 0, 0.6);
+    arcLine(10, 11, 1.4, 0.4, Math.PI - 0.4, INK, 0.4);
+    pot();
   }
 
-  // ---------- Tiere (schauen nach links) ----------
+  // ---------- Tiere ----------
   function schnecke() {
-    return mk(20, 20, (g) => {
-      g.ell(9.8, 16.2, 8, 2, 'e'); g.ell(4.8, 12.6, 2.5, 3.6, 'e');
-      g.line(4, 10, 3, 6, 'e'); g.line(6, 10, 7, 6, 'e');
-      g.disc(2.8, 5, 1.4, 'w'); g.disc(7.2, 5, 1.4, 'w'); g.set(2, 5, 'k'); g.set(6, 5, 'k');
-      g.disc(12.4, 10.2, 5.4, 'O'); g.disc(12.2, 9.8, 4.4, 'o');
-      g.ring(12.4, 10.2, 2.8, 1, 'O'); g.set(12, 10, 'O'); g.set(10, 7, 'y'); g.set(11, 6, 'y');
-      g.set(3, 13, 'k'); g.set(4, 14, 'k'); g.set(5, 14, 'k'); g.set(3, 14, 'p');
-      g.set(7, 17, 'E'); g.set(12, 17, 'E'); g.set(16, 17, 'E');
-    });
+    ball(9.8, 16.4, 8, 2.1, 'e', '#ecffb0', 'E');
+    ball(4.9, 12.6, 2.6, 3.7, 'e', '#ecffb0', 'E');
+    stroke([[4.2, 10], [3, 6.2]], INK, 0.95); stroke([[4.2, 10], [3, 6.2]], 'e', 0.55);
+    stroke([[5.8, 10], [7, 6.2]], INK, 0.95); stroke([[5.8, 10], [7, 6.2]], 'e', 0.55);
+    eye(3, 5.2, 1.35, -0.6, 0); eye(7, 5.2, 1.35, -0.6, 0);
+    ball(12.4, 10.2, 5.4, 5.4, 'o', '#ffd08a', 'O');
+    X.beginPath();
+    for (let a = 0; a < Math.PI * 5; a += 0.1) { const rr = 0.3 + a * 0.27, x = 12.6 + Math.cos(a) * rr, y = 10.2 + Math.sin(a) * rr; a ? X.lineTo(x, y) : X.moveTo(x, y); }
+    X.lineWidth = 0.45; X.strokeStyle = col('O'); X.stroke();
+    shine(10.4, 7, 1.4, 0.7, 0.5);
+    arcLine(3.8, 13.2, 1.1, 0.4, Math.PI - 0.6, INK, 0.35);
+    blush(5.8, 13.6, 0.8);
   }
   function hase() {
-    return mk(20, 20, (g) => {
-      g.ell(5.2, 5, 1.4, 3.6, 'W'); g.ell(8.4, 5.3, 1.4, 3.6, 'W');
-      g.ell(5.2, 5.2, 0.6, 2.5, 'p'); g.ell(8.4, 5.5, 0.6, 2.5, 'p');
-      g.disc(17, 11.5, 1.8, 'w');
-      g.ell(11.8, 13.4, 5.6, 4.2, 'W'); g.ell(11.4, 12.8, 5, 3.5, 'w');
-      g.ell(8, 17.4, 2.3, 1.1, 'W'); g.ell(14.5, 17.4, 2.3, 1.1, 'W');
-      g.disc(6, 10.4, 3.9, 'w');
-      g.set(4, 9, 'k'); g.set(4, 10, 'k');
-      g.set(2, 11, 'p'); g.set(3, 13, 'w'); g.set(6, 12, 'p'); g.set(7, 12, 'p');
-      g.set(2, 12, 'k');
-    });
+    const earF = (x, rot) => { ball(x, 4.6, 1.5, 3.7, 'w', '#ffffff', 'W', true, rot); ell(x, 4.9, 0.65, 2.6, 'p', false, rot); };
+    earF(5.2, -0.15); earF(8.4, 0.12);
+    ball(17, 11.6, 1.8, 1.8, 'w', '#ffffff', 'W');
+    ball(11.8, 13.4, 5.6, 4.2, 'w', '#ffffff', 'W');
+    ball(8, 17.4, 2.3, 1.1, 'w', '#ffffff', 'W'); ball(14.5, 17.4, 2.3, 1.1, 'w', '#ffffff', 'W');
+    ball(6, 10.4, 3.9, 3.7, 'w', '#ffffff', 'W');
+    dot(4.4, 9.4, 0.6);
+    ell(2.3, 10.9, 0.65, 0.5, 'p');
+    poly([[2.6, 11.8], [3.6, 11.8], [3.5, 13], [2.7, 13]], '#ffffff');
+    blush(5.6, 11.8, 1);
   }
   function maulwurf() {
-    return mk(20, 20, (g) => {
-      g.ell(11, 13, 7, 4.8, 'M'); g.ell(10.6, 12.4, 6.4, 4.2, 'm');
-      g.ell(3.4, 13.4, 1.9, 1.4, 'p'); g.set(2, 13, 'R');
-      g.ell(5.2, 17, 2.2, 1.2, 'p'); g.ell(10, 17.3, 2.2, 1.1, 'p'); g.ell(15, 17.3, 2, 1, 'M');
-      g.fill((x, y) => Math.hypot(x - 10, y - 9) <= 4.7 && y < 9, 'y');
-      g.rect(5, 8, 11, 1, 'Y');
-      g.disc(7.4, 5.8, 1.2, 'w'); g.set(7, 5, 'c');
-      g.set(6, 11, 'k'); g.set(5, 15, 'k'); g.set(6, 15, 'k');
-    });
+    ball(11, 13, 7, 4.8, 'm', '#b39383', 'M');
+    clipEll(11, 13, 7, 4.8, () => ell(9.5, 16, 5, 2, '#a88a7a', false));
+    ell(3.4, 13.4, 1.9, 1.4, 'p'); ell(2.1, 13.2, 0.5, 0.45, 'R', false);
+    ball(5.2, 17, 2.2, 1.2, 'p', '#ffd0e3', '#e86c9e'); ball(10, 17.3, 2.2, 1.1, 'p', '#ffd0e3', '#e86c9e'); ball(15, 17.3, 2, 1, 'M');
+    X.beginPath(); X.arc(10, 9, 4.7, Math.PI, 0); X.closePath(); fillStroke(grad(10, 7, 4.7, 'y', '#fff3a0', 'Y'));
+    X.beginPath(); X.roundRect ? X.roundRect(4.6, 8.4, 11, 1.2, 0.5) : X.rect(4.6, 8.4, 11, 1.2); fillStroke(col('Y'));
+    ell(7.4, 5.8, 1.25, 1.25, '#ffffff'); ell(7.4, 5.8, 0.6, 0.6, '#bff6ff', false);
+    dot(6.3, 11.2, 0.45);
+    arcLine(5.4, 14.2, 1, 0.5, Math.PI - 0.5, INK, 0.35);
   }
   function mound() {
-    return mk(20, 20, (g) => {
-      g.ell(10, 17, 7.5, 3, 'B'); g.ell(10, 16.4, 6.4, 2.4, 'b');
-      g.set(7, 15, 'n'); g.set(12, 16, 'n'); g.set(10, 14, 'S');
-      g.line(14, 14, 15, 12, 'g'); g.line(5, 15, 4, 13, 'g');
-    });
+    ball(10, 17, 7.5, 3, 'b', '#d39a64', 'B');
+    ell(7, 15.6, 0.6, 0.45, 'n'); ell(12.4, 16.6, 0.5, 0.4, 'n'); ell(10, 14.6, 0.5, 0.4, 'S', false);
+    stroke([[14, 14.4], [14.6, 12.4]], 'g', 0.4); stroke([[14.4, 14.4], [15.6, 12.8]], 'g', 0.4);
+    stroke([[5, 15.4], [4.4, 13.4]], 'g', 0.4);
   }
   function raupe() {
-    return mk(20, 20, (g) => {
-      const segs = [[16.6, 14.2, 2.2, 'g'], [13.6, 13.6, 2.5, 'l'], [10.4, 13.2, 2.7, 'g'], [7.4, 13, 2.6, 'l']];
-      segs.forEach(([x, y, r]) => g.set(Math.floor(x), Math.floor(y + r + 0.4), 'E'));
-      segs.forEach(([x, y, r, c]) => g.disc(x, y, r, c));
-      g.line(3, 8, 2, 4, 'k'); g.line(6, 8, 7, 4, 'k');
-      g.disc(4.4, 11, 3.6, 'r');
-      g.disc(2.1, 3.6, 1, 'y'); g.disc(7.4, 3.6, 1, 'y');
-      g.disc(3.8, 10, 1.3, 'w'); g.set(3, 10, 'k');
-      g.set(2, 12, 'k'); g.set(3, 13, 'k'); g.set(4, 13, 'k'); g.set(6, 12, 'p');
-    });
+    const segs = [[16.6, 14.2, 2.2, 'g'], [13.6, 13.6, 2.5, 'l'], [10.4, 13.2, 2.7, 'g'], [7.4, 13, 2.6, 'l']];
+    segs.forEach(([x, y, r]) => ell(x, y + r + 0.2, 0.45, 0.45, 'E'));
+    segs.forEach(([x, y, r, c]) => ball(x, y, r, r, c, 'L', 'G'));
+    stroke([[3.2, 8], [2.2, 4.2]], INK, 0.35); stroke([[5.8, 8], [7, 4.2]], INK, 0.35);
+    ball(2.1, 3.7, 1, 1, 'y', '#fff3a0', 'Y'); ball(7.2, 3.7, 1, 1, 'y', '#fff3a0', 'Y');
+    ball(4.4, 11, 3.6, 3.6, 'r', '#ff9aa8', 'R');
+    eye(3.6, 10, 1.3, -0.6, 0);
+    arcLine(3.4, 12.2, 1.1, 0.4, Math.PI - 0.5, INK, 0.35);
+    blush(5.8, 12.4, 0.8);
   }
   function schmetterling() {
-    return mk(20, 20, (g) => {
-      g.ell(5.5, 7.5, 4.2, 4.8, 'p'); g.ell(14.5, 7.5, 4.2, 4.8, 'p');
-      g.ell(6.5, 14, 3.4, 3, 'v'); g.ell(13.5, 14, 3.4, 3, 'v');
-      g.disc(5, 7, 1.5, 'y'); g.disc(15, 7, 1.5, 'y'); g.disc(7, 14, 1, 'w'); g.disc(13, 14, 1, 'w');
-      g.ell(10, 11, 1.3, 6, 'd'); g.line(9, 5, 7, 1, 'k'); g.line(11, 5, 13, 1, 'k');
-      g.set(9, 7, 'w'); g.set(11, 7, 'w');
-    });
+    ball(5.5, 7.5, 4.2, 4.8, 'p', '#ffd0e3', '#e86c9e', true, -0.2); ball(14.5, 7.5, 4.2, 4.8, 'p', '#ffd0e3', '#e86c9e', true, 0.2);
+    ball(6.5, 14, 3.4, 3, 'v', '#f2e1ff', '#b07fd6'); ball(13.5, 14, 3.4, 3, 'v', '#f2e1ff', '#b07fd6');
+    ell(5, 7, 1.5, 1.5, 'y'); ell(15, 7, 1.5, 1.5, 'y'); ell(7, 14, 1, 1, '#ffffff'); ell(13, 14, 1, 1, '#ffffff');
+    ball(10, 11, 1.3, 6, 'd', '#6a6f7c', INK);
+    X.beginPath(); X.moveTo(9.4, 5.4); X.quadraticCurveTo(8, 2.5, 6.6, 1.6); X.moveTo(10.6, 5.4); X.quadraticCurveTo(12, 2.5, 13.4, 1.6);
+    X.lineWidth = 0.35; X.strokeStyle = INK; X.lineCap = 'round'; X.stroke();
+    dot(9.4, 6.6, 0.35, '#ffffff'); dot(10.6, 6.6, 0.35, '#ffffff');
   }
   function waschbaer() {
-    return mk(20, 20, (g) => {
-      g.ell(16.4, 10.4, 1.9, 4.6, 'n'); g.rect(15, 8, 3, 1, 'd'); g.rect(15, 11, 3, 1, 'd'); g.rect(16, 14, 2, 1, 'd');
-      g.ell(12, 13.6, 5.6, 4, 'N'); g.ell(11.6, 13, 5, 3.4, 'n');
-      g.ell(8.5, 17.4, 2, 1, 'd'); g.ell(14, 17.4, 2, 1, 'd');
-      g.disc(3.8, 5.6, 1.5, 'd'); g.disc(8.6, 5.6, 1.5, 'd');
-      g.disc(6.2, 9.8, 4.2, 'n'); g.ell(4.6, 12, 2.8, 1.7, 'w');
-      g.rect(2, 8, 3, 2, 'k'); g.rect(6, 8, 3, 2, 'k'); g.set(5, 8, 'k');
-      g.set(2, 8, 'w'); g.set(6, 8, 'w');
-      g.set(2, 11, 'k'); g.set(3, 13, 'R'); g.set(4, 13, 'R'); g.set(5, 13, 'R'); g.set(4, 14, 'p');
-    });
+    X.save(); X.beginPath(); X.ellipse(16.4, 10.4, 1.9, 4.6, 0.25, 0, Math.PI * 2);
+    fillStroke(grad(16.4, 10.4, 4.6, 'n', '#e3e6ee', 'N'));
+    X.clip(); [7.6, 10.4, 13.2].forEach((y) => { X.fillStyle = col('d'); X.fillRect(13, y, 7, 1.2); }); X.restore();
+    ball(12, 13.6, 5.6, 4, 'n', '#e3e6ee', 'N');
+    ball(8.5, 17.4, 2, 1, 'd'); ball(14, 17.4, 2, 1, 'd');
+    ball(3.8, 5.6, 1.5, 1.5, 'd'); ball(8.6, 5.6, 1.5, 1.5, 'd');
+    ball(6.2, 9.8, 4.2, 4.1, 'n', '#e3e6ee', 'N');
+    ell(4.6, 12, 2.8, 1.7, '#ffffff');
+    X.beginPath(); X.roundRect ? X.roundRect(1.8, 7.6, 3.2, 2.2, 0.7) : X.rect(1.8, 7.6, 3.2, 2.2); fillStroke(INK, false);
+    X.beginPath(); X.roundRect ? X.roundRect(5.8, 7.6, 3.2, 2.2, 0.7) : X.rect(5.8, 7.6, 3.2, 2.2); fillStroke(INK, false);
+    stroke([[4.8, 8.2], [6, 8.2]], INK, 0.4);
+    shine(2.8, 8.1, 0.7, 0.3, 0.8, -0.3); shine(6.8, 8.1, 0.7, 0.3, 0.8, -0.3);
+    ell(2.1, 11, 0.7, 0.55, INK, false);
+    X.beginPath(); X.moveTo(2.8, 12.8); X.quadraticCurveTo(4.3, 14.4, 5.8, 12.8); X.closePath(); fillStroke(col('R'));
+    ell(4.4, 13.5, 0.6, 0.4, 'p', false);
   }
   function dachs() {
-    return mk(32, 32, (g) => {
-      g.ell(19, 21, 11, 7.5, 'N'); g.ell(18.6, 20.2, 10.4, 6.8, 'n');
-      g.ell(18.6, 24, 6, 2.6, 'W');
-      g.ell(12, 28.4, 3, 1.6, 'd'); g.ell(25, 28.4, 3, 1.6, 'd');
-      g.fill((x, y) => { const d = Math.hypot(x - 26, y - 17); return d <= 3.8 && d > 2.6 && y < 17; }, 'B');
-      g.rect(22, 17, 8, 6, 'b'); g.rect(22, 17, 8, 1, 'B');
-      [[23, 19], [25, 19], [27, 19], [29, 19], [24, 21], [26, 21], [28, 21]].forEach(([x, y]) => g.set(x, y, 'r'));
-      g.disc(4.4, 9.4, 1.9, 'd'); g.disc(14.6, 9.4, 1.9, 'd');
-      g.disc(9.5, 15, 7, 'w');
-      g.ell(6.6, 13.6, 1.6, 5.6, 'd'); g.ell(12.4, 13.6, 1.6, 5.6, 'd');
-      g.set(6, 14, 'w'); g.set(12, 14, 'w'); g.set(6, 15, 'k'); g.set(12, 15, 'k');
-      g.ell(3.8, 18.4, 2, 1.4, 'k');
-      g.line(5, 21, 9, 21, 'R'); g.set(10, 20, 'R'); g.set(7, 22, 'p');
-      g.rect(5, 6, 9, 3, 'y');
-      g.tri(5, 6.5, 7.5, 6.5, 5.8, 2.6, 'y'); g.tri(7.8, 6.5, 11.2, 6.5, 9.5, 1.8, 'y'); g.tri(11.5, 6.5, 14, 6.5, 13.2, 2.6, 'y');
-      g.set(9, 7, 'r'); g.set(6, 7, 'c'); g.set(12, 7, 'c');
-    });
+    ball(19, 21, 11, 7.5, 'n', '#e3e6ee', 'N');
+    clipEll(19, 21, 11, 7.5, () => ell(18.6, 25, 6.5, 3, '#eef0f5', false));
+    ball(12, 28.4, 3, 1.6, 'd'); ball(25, 28.4, 3, 1.6, 'd');
+    arcLine(26, 17, 3.2, Math.PI, 0, 'B', 0.8);
+    X.save(); X.beginPath(); X.roundRect ? X.roundRect(21.8, 16.8, 8.4, 6.4, 1) : X.rect(21.8, 16.8, 8.4, 6.4);
+    fillStroke(grad(26, 20, 5, 'b', '#d39a64', 'B')); X.clip();
+    X.fillStyle = 'rgba(238,59,82,0.75)'; for (let x = 22; x < 31; x += 2) X.fillRect(x, 16.8, 0.9, 7); for (let y = 17.6; y < 23.5; y += 2) X.fillRect(21.8, y, 9, 0.9);
+    X.restore();
+    ball(4.4, 9.6, 1.9, 1.9, 'd'); ball(14.6, 9.6, 1.9, 1.9, 'd');
+    ball(9.5, 15, 7, 7, 'w', '#ffffff', 'W');
+    clipEll(9.5, 15, 7, 7, () => { ell(6.6, 12.6, 1.7, 6.2, 'd', false, -0.15); ell(12.4, 12.6, 1.7, 6.2, 'd', false, 0.15); });
+    eye(6.4, 14.6, 1, -0.5, 0); eye(12.2, 14.6, 1, -0.5, 0);
+    ell(3.8, 18.4, 2, 1.4, INK, false); shine(3.4, 17.9, 0.6, 0.3, 0.7, 0);
+    X.beginPath(); X.moveTo(5, 20.4); X.quadraticCurveTo(7.5, 23, 10, 20.4); X.closePath(); fillStroke(col('R'));
+    ell(7.5, 21.7, 1, 0.6, 'p', false);
+    poly([[5, 9], [5, 4.6], [7, 6.6], [9.5, 3.2], [12, 6.6], [14, 4.6], [14, 9]], grad(9.5, 6, 5, 'y', '#fff3a0', 'Y'));
+    ell(9.5, 7.6, 0.7, 0.7, 'r'); ell(6.4, 7.8, 0.5, 0.5, 'c'); ell(12.6, 7.8, 0.5, 0.5, 'c');
   }
 
   // ---------- Kleinkram ----------
-  const misc = {
-    sun: () => mk(18, 18, (g) => {
-      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; g.disc(9 + Math.cos(a) * 6.6, 9 + Math.sin(a) * 6.6, 1.5, 'Y'); }
-      g.disc(9, 9, 5.4, 'Y'); g.disc(9, 8.6, 4.8, 'y');
-      g.set(7, 8, 'k'); g.set(11, 8, 'k'); g.set(7, 10, 'k'); g.set(8, 11, 'k'); g.set(9, 11, 'k'); g.set(10, 11, 'k'); g.set(11, 10, 'k');
-      g.set(6, 6, 'w'); g.set(6, 10, 'o'); g.set(12, 10, 'o');
-    }),
-    berry: () => mk(8, 8, (g) => { g.disc(4, 4, 2.6, 'r'); g.set(3, 3, 'w'); g.set(4, 1, 'G'); }, 'R'),
-    bubble: () => mk(12, 12, (g) => { g.disc(6, 6, 5, 'rgba(190,240,255,0.35)'); g.ring(6, 6, 5, 1, 'c'); g.set(4, 3, 'w'); g.set(3, 4, 'w'); }, null),
-    bigbubble: () => mk(28, 28, (g) => {
-      g.disc(14, 14, 13, 'rgba(190,240,255,0.30)'); g.ring(14, 14, 13, 1.2, 'c');
-      g.set(8, 6, 'w'); g.set(7, 7, 'w'); g.set(6, 8, 'w'); g.set(9, 6, 'w');
-    }, null),
-    carrot: () => mk(12, 16, (g) => {
-      g.tri(2.6, 4.5, 9.4, 4.5, 6, 15.5, 'o'); g.set(5, 7, 'O'); g.set(7, 9, 'O'); g.set(5, 11, 'O');
-      g.ell(4.6, 2.6, 1.2, 2.1, 'g'); g.ell(7.4, 2.6, 1.2, 2.1, 'G'); g.ell(6, 2.2, 1, 2.2, 'l');
-    }),
-    heart: () => mk(9, 8, (g) => { g.disc(3, 3, 2.2, 'p'); g.disc(6, 3, 2.2, 'p'); g.tri(0.8, 3.6, 8.2, 3.6, 4.5, 7.6, 'p'); g.set(2, 2, 'w'); }, 'R'),
-    leaf: () => mk(5, 5, (g) => { g.ell(2.5, 2.5, 2.2, 1.3, 'l'); }, 'G'),
-    hand: () => mk(14, 16, (g) => {
-      g.rect(5, 1, 3, 8, 's'); g.ell(7, 11.5, 4.6, 3.8, 's'); g.rect(3, 8, 8, 3, 's');
-      g.set(6, 1, 'w'); g.line(4, 10, 4, 12, 'S'); g.line(10, 10, 10, 12, 'S');
-    }),
-    lock: () => mk(12, 14, (g) => {
-      g.fill((x, y) => { const d = Math.hypot(x - 6, y - 5.5); return d <= 3.8 && d >= 2.2 && y < 6.6; }, 'n');
-      g.rect(2, 6, 8, 7, 'Y'); g.rect(3, 7, 6, 5, 'y'); g.rect(5, 8, 2, 3, 'B');
-    }),
-    shovel: () => mk(16, 16, (g) => {
-      g.line(14, 1, 8, 7, 'b'); g.line(13, 1, 7, 7, 'b'); g.rect(12, 1, 3, 2, 'B');
-      g.poly([[6.5, 6], [10, 9.5], [6, 14.5], [1.5, 14.5], [1.5, 10]], 'n'); g.set(4, 10, 'w'); g.set(3, 11, 'w');
-    }),
-    star: () => mk(13, 13, (g) => g.poly(starPts(6.5, 7, 6, 2.6), 'y')),
-    star0: () => mk(13, 13, (g) => g.poly(starPts(6.5, 7, 6, 2.6), 'N')),
-    flag: () => mk(10, 14, (g) => { g.rect(1, 1, 1, 13, 'B'); g.tri(2, 1, 9.5, 3.6, 2, 6.4, 'r'); }),
-    picnic: () => mk(20, 12, (g) => {
-      g.rect(1, 4, 18, 7, 'w'); for (let x = 1; x < 19; x += 2) for (let y = 4; y < 11; y++) if ((x + y) % 4 < 2) g.set(x, y, 'r');
-      g.disc(5, 3.5, 2, 'r'); g.set(5, 1, 'G'); g.disc(10, 3, 2.2, 'y'); g.ell(15, 3.4, 2.4, 1.6, 'o');
-    })
-  };
-  function starPts(cx, cy, ro, ri) {
+  function starPath(cx, cy, ro, ri) {
     const pts = [];
     for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? ri : ro; pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); }
     return pts;
   }
-
-  const make = {
-    schnapp: () => schnapp(false), schnapp2: () => schnapp(true),
-    mampfi: () => mampfi(false), mampfi2: () => mampfi(true),
-    blubber: () => blubber(false), blubber2: () => blubber(true),
-    sonne, kaktus, schnecke, hase, maulwurf, mound, raupe, schmetterling, waschbaer, dachs
+  const misc = {
+    sun: [18, 18, () => {
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; poly([[9 + Math.cos(a - 0.22) * 5.2, 9 + Math.sin(a - 0.22) * 5.2], [9 + Math.cos(a) * 8, 9 + Math.sin(a) * 8], [9 + Math.cos(a + 0.22) * 5.2, 9 + Math.sin(a + 0.22) * 5.2]], col('Y')); }
+      ball(9, 9, 5.4, 5.4, 'y', '#fff7c0', 'Y');
+      dot(7.2, 8.2, 0.5); dot(10.8, 8.2, 0.5);
+      arcLine(9, 9.4, 1.9, 0.35, Math.PI - 0.35, INK, 0.4);
+      blush(6.2, 10.2, 0.8); blush(11.8, 10.2, 0.8);
+    }],
+    berry: [8, 8, () => { ball(4, 4.4, 2.7, 2.6, 'r', '#ff9aa8', 'R'); leaf(4, 1.9, 2, -0.6); shine(3, 3.5, 0.7, 0.45, 0.8); }],
+    bubble: [12, 12, () => {
+      X.beginPath(); X.arc(6, 6, 5, 0, Math.PI * 2);
+      const g = X.createRadialGradient(4.5, 4, 0.5, 6, 6, 5.2); g.addColorStop(0, 'rgba(255,255,255,0.15)'); g.addColorStop(0.8, 'rgba(160,230,255,0.35)'); g.addColorStop(1, 'rgba(102,220,242,0.7)');
+      X.fillStyle = g; X.fill(); X.lineWidth = 0.45; X.strokeStyle = col('c'); X.stroke();
+      arcLine(6, 6, 3.6, Math.PI * 1.05, Math.PI * 1.45, '#ffffff', 0.6);
+    }, true],
+    bigbubble: [28, 28, () => {
+      X.beginPath(); X.arc(14, 14, 13, 0, Math.PI * 2);
+      const g = X.createRadialGradient(10, 9, 1, 14, 14, 13.5); g.addColorStop(0, 'rgba(255,255,255,0.08)'); g.addColorStop(0.8, 'rgba(160,230,255,0.28)'); g.addColorStop(1, 'rgba(102,220,242,0.65)');
+      X.fillStyle = g; X.fill(); X.lineWidth = 0.6; X.strokeStyle = col('c'); X.stroke();
+      arcLine(14, 14, 10, Math.PI * 1.08, Math.PI * 1.42, '#ffffff', 1.1);
+      ell(20, 7, 0.9, 0.9, 'rgba(255,255,255,0.8)', false);
+    }, true],
+    carrot: [12, 16, () => {
+      leaf(6, 4, 3.4, -Math.PI / 2 - 0.5); leaf(6, 4, 3.6, -Math.PI / 2); leaf(6, 4, 3.4, -Math.PI / 2 + 0.5);
+      X.beginPath(); X.moveTo(2.6, 4.8); X.quadraticCurveTo(6, 3.4, 9.4, 4.8); X.quadraticCurveTo(8, 11, 6, 15.6); X.quadraticCurveTo(4, 11, 2.6, 4.8);
+      const g = X.createLinearGradient(3, 0, 9, 0); g.addColorStop(0, '#ffc066'); g.addColorStop(0.6, col('o')); g.addColorStop(1, col('O'));
+      fillStroke(g);
+      stroke([[4.2, 7], [5.6, 7.3]], 'O', 0.3); stroke([[6.6, 9.2], [7.8, 9]], 'O', 0.3); stroke([[4.8, 11.2], [5.8, 11.4]], 'O', 0.3);
+    }],
+    heart: [9, 8, () => {
+      X.beginPath(); X.moveTo(4.5, 7.4); X.bezierCurveTo(0, 4.6, 0.6, 0.4, 4.5, 2.6); X.bezierCurveTo(8.4, 0.4, 9, 4.6, 4.5, 7.4);
+      fillStroke(grad(4.5, 4, 4, 'p', '#ffd0e3', 'r')); shine(3, 3, 0.8, 0.5, 0.7);
+    }],
+    leaf: [5, 5, () => leaf(0.4, 2.6, 4.2, -0.3)],
+    hand: [14, 16, () => {
+      X.beginPath(); X.roundRect ? X.roundRect(5, 0.8, 3, 9, 1.5) : X.rect(5, 0.8, 3, 9); fillStroke(col('s'));
+      X.beginPath(); X.roundRect ? X.roundRect(2.6, 7.2, 9, 8, 3) : X.rect(2.6, 7.2, 9, 8); fillStroke(grad(7, 11, 5, 's', '#fff0de', 'S'));
+      stroke([[5, 8], [5, 10]], 'S', 0.3); stroke([[7.5, 8], [7.5, 10]], 'S', 0.3); stroke([[10, 8.4], [10, 10]], 'S', 0.3);
+      ell(6.5, 2, 0.8, 0.6, '#fff4ea', false);
+    }],
+    lock: [12, 14, () => {
+      arcLine(6, 6, 3, Math.PI, 0, INK, 1.8); arcLine(6, 6, 3, Math.PI, 0, 'n', 1.1);
+      X.beginPath(); X.roundRect ? X.roundRect(1.8, 6, 8.4, 7, 1.2) : X.rect(1.8, 6, 8.4, 7); fillStroke(grad(6, 9, 5, 'y', '#fff3a0', 'Y'));
+      ell(6, 8.8, 0.9, 0.9, 'B', false); poly([[5.5, 9], [6.5, 9], [6.8, 11.2], [5.2, 11.2]], col('B'), false);
+    }],
+    shovel: [16, 16, () => {
+      stroke([[13.6, 1.8], [7.6, 7.8]], INK, 1.7); stroke([[13.6, 1.8], [7.6, 7.8]], 'b', 1.1);
+      X.beginPath(); X.moveTo(6.5, 6); X.quadraticCurveTo(10.5, 9, 9.5, 10.5); X.quadraticCurveTo(6, 15, 1.5, 14.5); X.quadraticCurveTo(1, 10, 6.5, 6);
+      fillStroke(grad(6, 10, 5, 'n', '#f0f2f6', 'N'));
+      shine(4.4, 11, 1, 0.4, 0.8, -0.8);
+    }],
+    star: [13, 13, () => { poly(starPath(6.5, 7, 6, 2.7), grad(6.5, 7, 6, 'y', '#fff7c0', 'Y')); shine(5, 5.6, 0.9, 0.5, 0.7); }],
+    star0: [13, 13, () => poly(starPath(6.5, 7, 6, 2.7), grad(6.5, 7, 6, 'N', '#a2a7b4', 'd'))],
+    flag: [10, 14, () => {
+      stroke([[1.5, 1], [1.5, 13.6]], INK, 0.9); stroke([[1.5, 1], [1.5, 13.6]], 'B', 0.5);
+      X.beginPath(); X.moveTo(1.9, 1.2); X.quadraticCurveTo(5.5, 0.6, 9.5, 3.4); X.quadraticCurveTo(5.5, 6.4, 1.9, 6.2); X.closePath(); fillStroke(grad(5, 3, 4, 'r', '#ff9aa8', 'R'));
+    }],
+    picnic: [20, 12, () => {
+      X.save(); X.beginPath(); X.rect(1, 5, 18, 6); fillStroke('#ffffff'); X.clip();
+      X.fillStyle = 'rgba(238,59,82,0.8)'; for (let x = 1; x < 20; x += 2.4) X.fillRect(x, 5, 1.2, 6); for (let y = 5.6; y < 11; y += 2.4) X.fillRect(1, y, 18, 1.2);
+      X.restore();
+      ball(5, 4, 2, 2, 'r', '#ff9aa8', 'R'); stroke([[5, 2.2], [5.6, 1]], 'B', 0.35);
+      ball(10, 3.8, 2.2, 2, 'y', '#fff3a0', 'Y'); ball(15, 4.2, 2.6, 1.6, 'o', '#ffd08a', 'O');
+    }]
   };
-  Object.assign(make, misc);
+
+  // Definitionen: [Breite, Höhe, Zeichenfunktion, ohneKontur]
+  const DEF = {
+    schnapp: [20, 20, () => schnapp(false)], schnapp2: [20, 20, () => schnapp(true)],
+    mampfi: [20, 20, () => mampfi(false)], mampfi2: [20, 20, () => mampfi(true)],
+    blubber: [20, 20, () => blubber(false)], blubber2: [20, 20, () => blubber(true)],
+    sonne: [20, 20, sonne], kaktus: [20, 20, kaktus], schnecke: [20, 20, schnecke], hase: [20, 20, hase],
+    maulwurf: [20, 20, maulwurf], mound: [20, 20, mound], raupe: [20, 20, raupe], schmetterling: [20, 20, schmetterling],
+    waschbaer: [20, 20, waschbaer], dachs: [32, 32, dachs]
+  };
+  Object.assign(DEF, misc);
+
+  const STEPS = [6, 10, 16, 24, 36];
+  const pickR = (want) => { for (const s of STEPS) if (s >= want) return s; return STEPS[STEPS.length - 1]; };
+
+  function render(name, R) {
+    const d = DEF[name];
+    const uw = d[0] + PAD * 2, uh = d[1] + PAD * 2;
+    const cv = document.createElement('canvas');
+    cv.width = Math.ceil(uw * R); cv.height = Math.ceil(uh * R);
+    const art = document.createElement('canvas'); art.width = cv.width; art.height = cv.height;
+    X = art.getContext('2d');
+    X.setTransform(R, 0, 0, R, PAD * R, PAD * R);
+    d[2]();
+    const cx = cv.getContext('2d');
+    if (!d[3]) {
+      // Comic-Kontur: Silhouette rundherum versetzt dunkel darunter
+      const sil = document.createElement('canvas'); sil.width = cv.width; sil.height = cv.height;
+      const sx = sil.getContext('2d');
+      const o = OUT * R;
+      for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; sx.drawImage(art, Math.cos(a) * o, Math.sin(a) * o); }
+      sx.globalCompositeOperation = 'source-in'; sx.fillStyle = INK; sx.fillRect(0, 0, sil.width, sil.height);
+      cx.drawImage(sil, 0, 0);
+    }
+    cx.drawImage(art, 0, 0);
+    cv.uw = uw; cv.uh = uh; cv.pad = PAD;
+    X = null;
+    return cv;
+  }
 
   const cache = {}, wcache = {};
-  function get(name) {
-    if (!cache[name]) { if (!make[name]) return null; cache[name] = make[name](); }
-    return cache[name];
+  // want = gewünschte Gerätepixel pro Einheit
+  function get(name, want) {
+    if (!DEF[name]) return null;
+    const R = pickR(want || 10), key = name + '@' + R;
+    if (!cache[key]) cache[key] = render(name, R);
+    return cache[key];
   }
   // Weiße Silhouette (für Treffer-Blinken)
-  function white(name) {
-    if (!wcache[name]) {
-      const src = get(name); if (!src) return null;
+  function white(name, want) {
+    const src = get(name, want); if (!src) return null;
+    const key = name + '@' + src.width;
+    if (!wcache[key]) {
       const cv = document.createElement('canvas'); cv.width = src.width; cv.height = src.height;
       const cx = cv.getContext('2d'); cx.drawImage(src, 0, 0);
       cx.globalCompositeOperation = 'source-in'; cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
-      wcache[name] = cv;
+      cv.uw = src.uw; cv.uh = src.uh; cv.pad = src.pad;
+      wcache[key] = cv;
     }
-    return wcache[name];
+    return wcache[key];
   }
-  return { get, white, names: Object.keys(make), P };
+  return { get, white, names: Object.keys(DEF), P };
 })();

@@ -513,18 +513,19 @@
 
   // ---------- Zeichnen: Helfer ----------
   function spr(name, x, yb, sc, o) {
-    const c = SPR.get(name); if (!c) return;
     o = o || {};
     sc = sc || 2;
-    const w = c.width * sc, h = c.height * sc;
+    const want = sc * scale * Math.max(1, Math.abs(o.sx || 1), Math.abs(o.sy || 1));
+    const c = SPR.get(name, want); if (!c) return;
+    const w = c.uw * sc, h = c.uh * sc;
     ctx.save();
     ctx.translate(x, yb);
     if (o.rot) ctx.rotate(o.rot);
     ctx.scale((o.flip ? -1 : 1) * (o.sx || 1), o.sy || 1);
     if (o.alpha !== undefined) ctx.globalAlpha = Math.max(0, Math.min(1, o.alpha));
-    const dy = o.center ? -h / 2 : -h;
+    const dy = o.center ? -h / 2 : -h + c.pad * sc;
     ctx.drawImage(c, -w / 2, dy, w, h);
-    if (o.flash > 0) { ctx.globalAlpha = Math.min(1, o.flash) * 0.75; ctx.drawImage(SPR.white(name), -w / 2, dy, w, h); }
+    if (o.flash > 0) { ctx.globalAlpha = Math.min(1, o.flash) * 0.75; ctx.drawImage(SPR.white(name, want), -w / 2, dy, w, h); }
     ctx.restore();
   }
   function txt(s, x, y, size, color, align, stroke, lw) {
@@ -964,7 +965,8 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = '#2e5d22'; ctx.fillRect(0, 0, cv.width, cv.height);
     ctx.setTransform(scale, 0, 0, scale, offX, 0);
-    ctx.imageSmoothingEnabled = false;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
     if (screen === 'title') drawTitle();
     else if (screen === 'map') drawMap();
@@ -1001,11 +1003,11 @@
     ctx.fillStyle = '#e8f4ff'; ctx.fillRect(0, 0, W, H);
     let x = 10, y = 10, rowH = 0;
     for (const n of SPR.names) {
-      const c = SPR.get(n), sc = c.width > 20 ? 2 : 3;
-      if (x + c.width * sc > W - 10) { x = 10; y += rowH + 14; rowH = 0; }
-      ctx.drawImage(c, x, y, c.width * sc, c.height * sc);
-      txt(n, x + c.width * sc / 2, y + c.height * sc + 6, 7, '#333', 'center', null);
-      x += c.width * sc + 10; rowH = Math.max(rowH, c.height * sc);
+      const c0 = SPR.get(n, 1), sc = c0.uw > 24 ? 2 : 3, c = SPR.get(n, sc * scale);
+      if (x + c.uw * sc > W - 10) { x = 10; y += rowH + 14; rowH = 0; }
+      ctx.drawImage(c, x, y, c.uw * sc, c.uh * sc);
+      txt(n, x + c.uw * sc / 2, y + c.uh * sc + 6, 7, '#333', 'center', null);
+      x += c.uw * sc + 10; rowH = Math.max(rowH, c.uh * sc);
     }
   }
 
