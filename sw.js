@@ -1,6 +1,6 @@
 // Offline-Speicher: Spiel funktioniert nach dem ersten Öffnen auch ohne Internet.
 // Bei jeder neuen Version VERSION hochzählen, damit iPad/iPhone die neuen Dateien laden.
-const VERSION = 'schnapp-v2';
+const VERSION = 'schnapp-v3';
 const FILES = ['./', './index.html', './game.js', './sprites.js', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
