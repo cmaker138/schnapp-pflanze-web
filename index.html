@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Schnapp">
+<meta name="theme-color" content="#4e9a3a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Schnapp-Pflanze</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #4e9a3a; overflow: hidden; overscroll-behavior: none;
+    touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent; }
+  #wrap { position: fixed; inset: 0; box-sizing: border-box;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  #inner { position: relative; width: 100%; height: 100%; }
+  canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+  #out { display: none; position: fixed; inset: 0; margin: 0; padding: 12px; overflow: auto; background: #fff; color: #000; font: 12px monospace; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="inner"><canvas id="game"></canvas></div></div>
+<pre id="out"></pre>
+<script>
+  window.__errors = [];
+  window.addEventListener('error', function (e) { window.__errors.push(String(e.message) + ' @' + e.lineno); document.title = 'ERR ' + e.message; });
+</script>
+<script src="sprites.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
