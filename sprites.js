@@ -801,6 +801,174 @@ window.SPR = (function () {
     X.save(); X.globalAlpha = 0.8; ell(1.4, 10.4, 1.1, 0.9, '#e8e8f0', false); ell(1.2, 8.4, 0.8, 0.7, '#e8e8f0', false); X.restore();
   }
 
+  // ---------- Welt 7: Ananas-Dschungel + Riesen-Vulkan ----------
+  function superblume(beam) {
+    // Umhang
+    X.beginPath(); X.moveTo(6.4, 9); X.quadraticCurveTo(3.6, 13, 4.4, 15.6); X.lineTo(15.6, 15.6); X.quadraticCurveTo(16.4, 13, 13.6, 9); X.closePath();
+    fillStroke(grad(10, 12, 6, '#ee3b52', '#ff8a9a', '#9c1b35'));
+    stem(10);
+    for (let i = 0; i < 12; i++) {
+      const a = i * Math.PI / 6 + 0.1;
+      ball(10 + Math.cos(a) * 4.8, 7.6 + Math.sin(a) * 4.8, 2.4, 1.2, '#ffb11f', '#fff09a', '#e07800', true, a);
+    }
+    if (beam) { const g = X.createRadialGradient(10, 7.6, 1, 10, 7.6, 9); g.addColorStop(0, 'rgba(255,250,170,0.9)'); g.addColorStop(1, 'rgba(255,250,170,0)'); X.fillStyle = g; X.beginPath(); X.arc(10, 7.6, 9, 0, Math.PI * 2); X.fill(); }
+    ball(10, 7.6, 3.9, 3.9, 'b', '#d99a5a', 'B');
+    // Sonnenbrille
+    X.beginPath(); X.moveTo(6.6, 6.2); X.lineTo(13.6, 6.2); X.lineWidth = 0.5; X.strokeStyle = INK; X.stroke();
+    ell(8.4, 7, 1.5, 1.1, '#1d1a2f'); ell(11.8, 7, 1.5, 1.1, '#1d1a2f');
+    shine(8, 6.6, 0.6, 0.3, 0.7, 0); shine(11.4, 6.6, 0.6, 0.3, 0.7, 0);
+    if (beam) ell(10.2, 9.6, 1, 0.8, col('R')); else arcLine(10, 8.8, 1.5, 0.3, Math.PI - 0.3, INK, 0.4);
+    pot();
+  }
+  function ananasFruit(cx, cy, s) {
+    // Krone
+    [[-0.5, -1.5], [0, -1.2], [0.5, -1.5], [-0.25, -1.35], [0.25, -1.35]].forEach(([a, l], i) => {
+      X.save(); X.translate(cx, cy - 3.2 * s); X.rotate(a);
+      X.beginPath(); X.moveTo(-0.8 * s, 0); X.quadraticCurveTo(-0.3 * s, l * 2 * s, 0, l * 3.2 * s); X.quadraticCurveTo(0.3 * s, l * 2 * s, 0.8 * s, 0); X.closePath();
+      fillStroke(i < 3 ? col('g') : col('G'));
+      X.restore();
+    });
+    ball(cx, cy, 3 * s, 3.8 * s, '#ffc21f', '#fff09a', '#d98a00');
+    clipEll(cx, cy, 3 * s, 3.8 * s, () => {
+      for (let k = -4; k <= 4; k++) { stroke([[cx + k * 1.3 * s - 4 * s, cy - 4 * s], [cx + k * 1.3 * s + 4 * s, cy + 4 * s]], '#c27a00', 0.25 * s); stroke([[cx + k * 1.3 * s + 4 * s, cy - 4 * s], [cx + k * 1.3 * s - 4 * s, cy + 4 * s]], '#c27a00', 0.25 * s); }
+      shine(cx - 1.2 * s, cy - 1.6 * s, 0.9 * s, 1.5 * s, 0.4);
+    });
+  }
+  function ananaswerfer(thr) {
+    stem(10);
+    X.save();
+    if (thr) { X.translate(10, 14); X.rotate(0.25); X.translate(-10, -14); }
+    ananasFruit(10, 8.4, 1.3);
+    eye(8.6, 7.6, 1.2, 0.5, 0); eye(11.6, 7.6, 1.2, 0.5, 0);
+    if (thr) ell(10.6, 10.4, 1, 0.8, col('R')); else arcLine(10.2, 9.8, 1.1, 0.3, Math.PI - 0.3, INK, 0.38);
+    blush(8, 10, 0.7); blush(12.6, 10, 0.7);
+    X.restore();
+    pot();
+  }
+  function wasserbombe() {
+    stroke([[10, 3.2], [11.6, 1.2]], INK, 0.5);
+    ball(10, 11.4, 6.4, 6.8, '#3aa0f0', '#bfe6ff', '#1f5fa0');
+    poly([[9, 4.8], [11, 4.8], [10.6, 3.4], [9.4, 3.4]], '#1f5fa0');
+    shine(7.4, 8, 1.6, 2.6, 0.55, -0.4);
+    dot(8.2, 11, 0.6); dot(11.8, 11, 0.6);
+    stroke([[6.8, 9.2], [8.8, 9.8]], INK, 0.4); stroke([[13.2, 9.2], [11.2, 9.8]], INK, 0.4);
+    X.beginPath(); X.moveTo(8.4, 13.2); X.quadraticCurveTo(10, 15, 11.6, 13.2); X.closePath(); fillStroke(col('R'));
+    ell(15.6, 15.6, 0.7, 1, '#bfe6ff'); ell(4.4, 16.4, 0.5, 0.8, '#bfe6ff');
+  }
+  function wasserpilz() {
+    X.beginPath(); X.moveTo(7, 18.8); X.quadraticCurveTo(6.2, 13.4, 7.6, 10.4); X.lineTo(12.4, 10.4); X.quadraticCurveTo(13.8, 13.4, 13, 18.8); X.closePath();
+    fillStroke(grad(10, 14.5, 5, '#e8f6ff', '#ffffff', '#9cc8e8'));
+    dot(8.7, 14, 0.55); dot(11.3, 14, 0.55);
+    arcLine(10, 15, 1.2, 0.35, Math.PI - 0.35, INK, 0.38);
+    blush(7.8, 15.6, 0.7); blush(12.2, 15.6, 0.7);
+    X.save();
+    X.beginPath(); X.moveTo(1.2, 11); X.bezierCurveTo(1.2, 1.6, 18.8, 1.6, 18.8, 11); X.quadraticCurveTo(10, 13.2, 1.2, 11); X.closePath();
+    fillStroke(grad(10, 6.5, 9, '#2f86e0', '#9fdcff', '#1a4f9a'));
+    X.clip();
+    [[4.4, 8.4, 1.2], [15.4, 8.2, 1.1], [8, 4, 0.8], [13.6, 4.6, 0.7], [10.4, 8.6, 0.9]].forEach(([x, y, r]) => { X.beginPath(); X.moveTo(x, y - r * 1.6); X.quadraticCurveTo(x + r, y, x, y + r); X.quadraticCurveTo(x - r, y, x, y - r * 1.6); X.fillStyle = '#e8f8ff'; X.fill(); });
+    shine(5.6, 5.2, 1.8, 0.7, 0.4);
+    X.restore();
+    // Fontäne
+    X.beginPath(); X.moveTo(10, 3.2); X.quadraticCurveTo(8.6, 0.6, 7, 1.6); X.moveTo(10, 3.2); X.quadraticCurveTo(11.4, 0.6, 13, 1.6);
+    X.lineWidth = 0.7; X.strokeStyle = '#9fdcff'; X.lineCap = 'round'; X.stroke();
+  }
+  function affe() {
+    X.beginPath(); X.moveTo(14, 15); X.bezierCurveTo(19.6, 15, 19.6, 8, 16.6, 8.4);
+    X.lineWidth = 1.6; X.strokeStyle = INK; X.lineCap = 'round'; X.stroke(); X.lineWidth = 0.9; X.strokeStyle = col('b'); X.stroke();
+    ball(8, 18.2, 2, 1.1, 'b', '#c98a52', 'B'); ball(13.4, 18.2, 2, 1.1, 'b', '#c98a52', 'B');
+    ball(11, 14.2, 4.6, 4.2, 'b', '#c98a52', 'B');
+    ell(10.4, 14.8, 2.6, 2.6, '#f3d3a8', false);
+    ball(4.6, 9, 1.6, 1.6, 'b', '#c98a52', 'B'); ell(4.6, 9, 0.9, 0.9, '#f3d3a8', false);
+    ball(8.4, 8.6, 4.4, 4.2, 'b', '#c98a52', 'B');
+    X.beginPath(); X.ellipse(7.4, 9.6, 3, 2.8, 0, 0, Math.PI * 2); fillStroke('#f3d3a8');
+    eye(6.4, 8.8, 1.1, -0.5, 0); eye(8.8, 8.8, 1.1, -0.5, 0);
+    ell(6.6, 10.6, 0.35, 0.25, INK, false); ell(7.6, 10.6, 0.35, 0.25, INK, false);
+    arcLine(7, 10.8, 1.1, 0.4, Math.PI - 0.4, INK, 0.35);
+    // Banane
+    X.beginPath(); X.moveTo(3, 13); X.quadraticCurveTo(4, 17, 7.6, 16.4); X.quadraticCurveTo(4.6, 15.8, 4.2, 12.6); X.closePath(); fillStroke('#ffe14a');
+  }
+  function tukan() {
+    ell(13, 8.4, 4.6, 2, '#2a2440', true, 0.5);
+    ball(11.6, 12, 5, 4, '#2a2440', '#4a4460', '#14101f');
+    poly([[15.6, 12], [19.6, 10.4], [19.2, 14.6]], '#2a2440');
+    ell(8.4, 12.6, 2.4, 2.6, '#ffffff');
+    // Schnabel
+    X.beginPath(); X.moveTo(7.6, 9.6); X.quadraticCurveTo(1, 9, 0.6, 12.4); X.quadraticCurveTo(3.4, 12.4, 7.8, 12.2); X.closePath();
+    const g = X.createLinearGradient(0.6, 0, 7.6, 0); g.addColorStop(0, '#ee3b52'); g.addColorStop(0.4, '#ff9a1f'); g.addColorStop(1, '#ffd93b'); fillStroke(g);
+    stroke([[1.4, 11.4], [7.6, 11]], INK, 0.25);
+    eye(9, 10.2, 1.1, -0.5, 0);
+    ell(9, 10.2, 1.6, 1.6, 'rgba(0,0,0,0)', true);
+    ell(11, 15.8, 0.6, 1, '#ff9a1f'); ell(12.6, 15.8, 0.6, 1, '#ff9a1f');
+  }
+  function faultier() {
+    ball(11.6, 14.4, 6.4, 4.6, '#9c8670', '#c9b49c', '#6e5a48');
+    [[6, 18], [16, 18]].forEach(([x, y]) => { ball(x, y, 2, 1.1, '#9c8670', '#c9b49c', '#6e5a48'); stroke([[x - 1.6, y + 0.6], [x - 2.2, y + 1.2]], '#f3e6c8', 0.35); stroke([[x - 0.8, y + 0.8], [x - 1.2, y + 1.4]], '#f3e6c8', 0.35); });
+    ball(6.8, 9.6, 4.6, 4.2, '#9c8670', '#c9b49c', '#6e5a48');
+    ell(6.4, 10, 3.6, 3, '#f3e6c8', false);
+    ell(5, 9.4, 1.5, 1, '#5e463b', false, -0.3); ell(8, 9.4, 1.5, 1, '#5e463b', false, 0.3);
+    arcLine(5, 9.4, 0.6, 0.2, Math.PI - 0.2, '#ffffff', 0.35); arcLine(8, 9.4, 0.6, 0.2, Math.PI - 0.2, '#ffffff', 0.35);
+    ell(6.5, 10.8, 0.6, 0.45, INK, false);
+    arcLine(6.5, 11.2, 1.2, 0.4, Math.PI - 0.4, INK, 0.33);
+    blush(4.4, 11.4, 0.6); blush(8.6, 11.4, 0.6);
+  }
+  function chamaeleon() {
+    X.beginPath(); X.moveTo(15, 14.6); X.bezierCurveTo(19.4, 15, 19.6, 10, 17, 10.4); X.bezierCurveTo(15.6, 10.8, 16, 12.6, 17.4, 12.2);
+    X.lineWidth = 1.7; X.strokeStyle = INK; X.lineCap = 'round'; X.stroke(); X.lineWidth = 1; X.strokeStyle = '#4fc24a'; X.stroke();
+    [[7.6, 17.6], [13, 17.6]].forEach(([x, y]) => ball(x, y, 1.3, 1, '#4fc24a', '#a6f08a', '#2a8a30'));
+    ball(10.6, 14, 5.6, 3.4, '#4fc24a', '#a6f08a', '#2a8a30');
+    clipEll(10.6, 14, 5.6, 3.4, () => { [8.6, 11, 13.4].forEach((x) => stroke([[x, 10.6], [x - 0.6, 17.4]], '#ffd93b', 0.6)); });
+    poly([[2, 13.2], [5.6, 9.2], [8, 12.4], [7, 15.2]], grad(5, 12, 4, '#4fc24a', '#a6f08a', '#2a8a30'));
+    poly([[5, 10.2], [6.4, 7.8], [7.4, 10.8]], '#2a8a30');
+    ball(6, 11.6, 1.8, 1.8, '#4fc24a', '#a6f08a', '#2a8a30');
+    eye(5.8, 11.6, 1.1, -0.6, 0);
+    arcLine(3.2, 13.4, 0.9, 0.3, Math.PI - 0.6, INK, 0.3);
+  }
+  function gorilla() {
+    // Arme
+    ball(5, 24, 3.6, 6, '#4a4458', '#6e6880', '#2a2636', true, 0.25);
+    ball(27.4, 24, 3.6, 6, '#4a4458', '#6e6880', '#2a2636', true, -0.25);
+    ball(5.4, 29.4, 2.8, 1.8, '#7a7090', '#a49ab8', '#4a4458'); ball(27, 29.4, 2.8, 1.8, '#7a7090', '#a49ab8', '#4a4458');
+    ball(12, 29.6, 3, 1.6, '#4a4458', '#6e6880', '#2a2636'); ball(21, 29.6, 3, 1.6, '#4a4458', '#6e6880', '#2a2636');
+    ball(16.4, 21.6, 9.4, 8.4, '#4a4458', '#6e6880', '#2a2636');
+    ell(16.4, 22.6, 6, 5.6, '#a49ab8', false);
+    stroke([[13, 20.4], [15.6, 21.4]], '#7a7090', 0.4); stroke([[19.8, 20.4], [17.2, 21.4]], '#7a7090', 0.4);
+    ball(14, 11.6, 7, 6.4, '#4a4458', '#6e6880', '#2a2636');
+    X.beginPath(); X.ellipse(12.8, 13.2, 5, 4.2, 0, 0, Math.PI * 2); fillStroke('#c9b8a8');
+    ell(12.4, 9.6, 4.4, 1.2, '#2a2636', false);
+    eye(10.6, 11.2, 1.4, -0.5, 0); eye(14.4, 11.2, 1.4, -0.5, 0);
+    ell(11.6, 14, 0.6, 0.45, INK, false); ell(13.4, 14, 0.6, 0.45, INK, false);
+    arcLine(12.4, 14.6, 2, 0.4, Math.PI - 0.4, INK, 0.45);
+    blush(9.4, 14.4, 0.9); blush(16, 14.4, 0.9);
+    // Ananas-Krone
+    [[10, 5.4, -0.5], [12, 4.4, -0.2], [14, 4.2, 0.1], [16, 4.8, 0.4], [18, 6, 0.7]].forEach(([x, y, a]) => {
+      X.save(); X.translate(x, y + 1.6); X.rotate(a);
+      X.beginPath(); X.moveTo(-0.9, 0); X.quadraticCurveTo(-0.3, -2.6, 0, -4); X.quadraticCurveTo(0.3, -2.6, 0.9, 0); X.closePath(); fillStroke(col('g'));
+      X.restore();
+    });
+    X.beginPath(); X.ellipse(14, 6.4, 5.4, 1.6, 0.15, 0, Math.PI * 2); fillStroke(grad(14, 6.4, 5, '#ffc21f', '#fff09a', '#d98a00'));
+    ananasFruit(29, 24.8, 0.8);
+  }
+  function vulkan(out) {
+    const base = out ? '#7e7a86' : '#6a3a30', light = out ? '#b0acb8' : '#9a5a44', dark = out ? '#4e4a56' : '#3a1e1a';
+    if (!out) { const g = X.createRadialGradient(16, 6, 1, 16, 6, 9); g.addColorStop(0, 'rgba(255,180,60,0.9)'); g.addColorStop(1, 'rgba(255,120,40,0)'); X.fillStyle = g; X.beginPath(); X.arc(16, 6, 9, 0, Math.PI * 2); X.fill(); }
+    X.beginPath(); X.moveTo(1, 31); X.quadraticCurveTo(8, 18, 11.4, 7); X.lineTo(20.6, 7); X.quadraticCurveTo(24, 18, 31, 31); X.closePath();
+    const g2 = X.createLinearGradient(0, 7, 0, 31); g2.addColorStop(0, light); g2.addColorStop(1, dark); fillStroke(g2);
+    X.beginPath(); X.ellipse(16, 7, 4.8, 1.6, 0, 0, Math.PI * 2); fillStroke(out ? '#5ab4e8' : '#ffd93b');
+    if (!out) {
+      [[12.4, 8, 10.6, 15], [18.6, 8, 21, 17.4]].forEach(([x0, y0, x1, y1]) => { X.beginPath(); X.moveTo(x0, y0); X.quadraticCurveTo(x0 - 0.6, (y0 + y1) / 2, x1, y1); X.lineWidth = 1.6; X.strokeStyle = '#ff7a1f'; X.lineCap = 'round'; X.stroke(); ell(x1, y1, 0.9, 1, '#ff7a1f', false); });
+      // Brummel-Gesicht
+      stroke([[10.4, 17.4], [13.6, 18.6]], INK, 0.7); stroke([[21.6, 17.4], [18.4, 18.6]], INK, 0.7);
+      eye(12.4, 20.4, 1.7, 0, 0); eye(19.6, 20.4, 1.7, 0, 0);
+      X.beginPath(); X.moveTo(13.4, 25.6); X.quadraticCurveTo(16, 23.8, 18.6, 25.6); X.lineWidth = 0.6; X.strokeStyle = INK; X.stroke();
+      X.save(); X.globalAlpha = 0.8; ell(14, 3.4, 1.8, 1.4, '#8a8090', false); ell(17.6, 1.8, 1.4, 1.1, '#8a8090', false); X.restore();
+    } else {
+      arcLine(12.4, 20, 1.4, 0.3, Math.PI - 0.3, INK, 0.5); arcLine(19.6, 20, 1.4, 0.3, Math.PI - 0.3, INK, 0.5);
+      arcLine(16, 23.4, 1.8, 0.3, Math.PI - 0.3, INK, 0.5);
+      blush(10.6, 22.6, 1.2); blush(21.4, 22.6, 1.2);
+      X.save(); X.globalAlpha = 0.85; ell(13.4, 3.6, 2, 1.5, '#ffffff', false); ell(17.4, 2, 1.6, 1.2, '#ffffff', false); ell(20, 4, 1.2, 0.9, '#ffffff', false); X.restore();
+    }
+  }
+
   // ---------- Kleinkram ----------
   function starPath(cx, cy, ro, ri) {
     const pts = [];
@@ -887,6 +1055,13 @@ window.SPR = (function () {
     eichhoernchen: [20, 20, eichhoernchen], ziege: [20, 20, ziege], baer: [32, 32, baer],
     frostblume: [20, 20, frostblume], pinguin: [20, 20, pinguin], pinguin2: [20, 20, pinguin2],
     robbe: [20, 20, () => robbe(true)], robbe2: [20, 20, () => robbe(false)], eisbaerkind: [20, 20, eisbaerkind], eisbaer: [32, 32, eisbaer],
+    superblume: [20, 20, () => superblume(false)], superblume2: [20, 20, () => superblume(true)],
+    ananaswerfer: [20, 20, () => ananaswerfer(false)], ananaswerfer2: [20, 20, () => ananaswerfer(true)],
+    wasserbombe: [20, 20, wasserbombe], wasserpilz: [20, 20, wasserpilz],
+    affe: [20, 20, affe], tukan: [20, 20, tukan], faultier: [20, 20, faultier], chamaeleon: [20, 20, chamaeleon], gorilla: [32, 32, gorilla],
+    vulkan: [32, 32, () => vulkan(false)], vulkanaus: [32, 32, () => vulkan(true)],
+    ananas: [12, 14, () => ananasFruit(6, 8.6, 1)],
+    strahl: [14, 6, () => { const g = X.createLinearGradient(0, 0, 14, 0); g.addColorStop(0, 'rgba(255,240,120,0)'); g.addColorStop(0.6, '#fff09a'); g.addColorStop(1, '#ffffff'); X.fillStyle = g; X.beginPath(); X.ellipse(8, 3, 6, 1.6, 0, 0, Math.PI * 2); X.fill(); ell(12, 3, 1.6, 1.6, '#fffbe0', false); }, true],
     glutblume: [20, 20, glutblume], spritzlilie: [20, 20, () => spritzlilie(false)], spritzlilie2: [20, 20, () => spritzlilie(true)],
     salamander: [20, 20, salamander], lavaschnecke: [20, 20, lavaschnecke], kaefer: [20, 20, kaefer], drache: [32, 32, drache],
     glut: [12, 12, () => { flame(6, 5, 4, -Math.PI / 2, '#ffd93b', '#ff6a1f'); ball(6, 7, 3.8, 3.8, 'o', '#fff3a0', '#e8452e'); shine(4.8, 5.6, 1.2, 0.7, 0.8); }],
