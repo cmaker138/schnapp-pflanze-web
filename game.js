@@ -270,6 +270,7 @@
   let endTime = 0;
   let press = null;       // gedrückter Finger (für den versteckten Eltern-Knopf)
   let gate = null;        // Eltern-Rechenaufgabe
+  let sunTaps = [];       // Zeitpunkte der letzten Tipper auf die Sonne
   const SUN_X = () => W - 40, SUN_Y = 23, HOLD = 2;
 
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -827,7 +828,13 @@
     const px = ((e.clientX - r.left) * dpr - offX) / scale;
     const py = (e.clientY - r.top) * dpr / scale;
     if (!portrait) tap(px, py);
-    press = screen === 'title' && Math.hypot(px - SUN_X(), py - SUN_Y) < 36 ? { t: T } : null;
+    const onSun = screen === 'title' && Math.hypot(px - SUN_X(), py - SUN_Y) < 44;
+    press = onSun ? { t: T } : null;
+    // Alternative für iPhone (dort unterbricht iOS langes Drücken in der Ecke): 5-mal schnell antippen
+    if (onSun) {
+      sunTaps = sunTaps.filter((t) => T - t < 3); sunTaps.push(T);
+      if (sunTaps.length >= 5) { sunTaps = []; press = null; openGate(); }
+    } else sunTaps = [];
   }
   cv.addEventListener('pointerdown', pointer);
   ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => cv.addEventListener(ev, () => { press = null; }));
@@ -1684,6 +1691,16 @@
     else if (kind === 'parent') openGate();
     else if (kind === 'unlock') { save.max = 3; unlockAll(); }
     else if (kind === 'hold') { screen = 'title'; press = { t: -1.2 }; }
+    else if (kind === 'taps') {
+      // simuliert 5 echte Fingertipps auf die Sonne
+      screen = 'title';
+      const r = cv.getBoundingClientRect();
+      const cx = (SUN_X() * scale + offX) / dpr + r.left, cy = SUN_Y * scale / dpr + r.top;
+      for (let i = 0; i < 5; i++) {
+        cv.dispatchEvent(new PointerEvent('pointerdown', { clientX: cx, clientY: cy, bubbles: true, cancelable: true }));
+        cv.dispatchEvent(new PointerEvent('pointerup', { clientX: cx, clientY: cy, bubbles: true }));
+      }
+    }
     else if (kind === 'intro') { introLevel = lvl; mapWorld = worldOf(lvl); introList = LEVELS[lvl].intro.slice(); introIdx = +(qs.get('idx') || 0); screen = 'intro'; }
     else {
       if (kind === 'tut') save.stars[0] = 0;
