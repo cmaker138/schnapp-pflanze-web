@@ -516,6 +516,98 @@ window.SPR = (function () {
     shine(7.4, 6.6, 0.6, 1.2, 0.7, 0.3);
   }
 
+  // ---------- Welt 4: Strandwelt ----------
+  function kokoskanone(fire) {
+    stem(10);
+    leaf(7, 6, 5, -2.2, 'G'); leaf(7, 6, 5.4, -1.5); leaf(7, 6, 5, -0.9, 'G');
+    X.beginPath(); X.roundRect ? X.roundRect(3.4, 6.4, 13, 5.6, 2.2) : X.rect(3.4, 6.4, 13, 5.6);
+    fillStroke(grad(9, 8, 7, 'b', '#d39a64', 'B'));
+    [7, 11].forEach((x) => stroke([[x, 6.6], [x, 11.8]], 'B', 0.5));
+    ell(16.6, 9.2, 1.5, 3.2, 'B'); ell(16.8, 9.2, 0.8, 2, '#3a2412', false);
+    if (fire) { ell(19, 9.2, 1.6, 1.6, '#fff3c4', false); ell(18.6, 9.2, 1, 1, '#ffd93b', false); }
+    eye(6.4, 9, 1, 0.4, 0); eye(9.4, 9, 1, 0.4, 0);
+    pot();
+  }
+  function krabbe() {
+    [[5.6, 15], [7.4, 16.4], [12.6, 16.4], [14.4, 15]].forEach(([x, y]) => stroke([[x, y], [x + (x < 10 ? -2.4 : 2.4), y + 2.6]], 'R', 0.9));
+    stroke([[6, 11], [3.6, 8.6]], 'R', 1); stroke([[14, 11], [16.4, 8.6]], 'R', 1);
+    const claw = (x, y, f) => { ball(x, y, 2.4, 2.1, 'r', '#ff9aa8', 'R', true, f * 0.3); poly([[x + f * 0.6, y - 0.6], [x + f * 3, y - 2.2], [x + f * 1.4, y + 0.2]], '#ffd0d6'); };
+    claw(3, 7.6, -1); claw(17, 7.6, 1);
+    ball(10, 13, 6.4, 4, 'r', '#ff9aa8', 'R');
+    stroke([[8.4, 9.6], [7.8, 6]], INK, 0.4); stroke([[11.6, 9.6], [12.2, 6]], INK, 0.4);
+    eye(7.8, 5.6, 1.15, -0.4, 0); eye(12.2, 5.6, 1.15, -0.4, 0);
+    arcLine(10, 13.2, 1.6, 0.3, Math.PI - 0.3, INK, 0.4);
+    blush(6.6, 13.6, 0.8); blush(13.4, 13.6, 0.8);
+  }
+  function moewe(fly) {
+    if (fly) {
+      X.beginPath(); X.moveTo(9, 10); X.quadraticCurveTo(12, 2, 18, 1.4); X.quadraticCurveTo(15, 6, 13, 10.4); X.closePath(); fillStroke(grad(13, 6, 6, '#c9d0da', '#ffffff', '#8c97a8'));
+      poly([[16.6, 1.6], [18, 1.4], [17.2, 3]], INK, false);
+    } else {
+      [[10, 15], [12.4, 15]].forEach(([x, y]) => stroke([[x, y], [x, 18.6]], 'o', 0.6));
+    }
+    ball(17.4, 11.2, 2.6, 1.2, 'w', '#ffffff', '#c9d0da', true, 0.3);
+    ball(11, 11.4, 6, fly ? 3 : 4, 'w', '#ffffff', '#c9d0da');
+    if (!fly) ell(12.4, 11.4, 3.6, 2.2, '#c9d0da', true, 0.15);
+    else { X.beginPath(); X.moveTo(9.6, 11); X.quadraticCurveTo(12, 15.6, 16, 16.4); X.quadraticCurveTo(13.6, 12.6, 12.6, 11); X.closePath(); fillStroke(grad(13, 13, 5, '#c9d0da', '#ffffff', '#8c97a8')); }
+    ball(5.4, 8, 3, 2.8, 'w', '#ffffff', '#c9d0da');
+    poly([[0.6, 8.8], [3, 7.8], [3, 9.6]], col('y'));
+    ell(1.6, 9, 0.35, 0.3, 'r', false);
+    eye(5, 7.2, 1, -0.5, 0);
+    blush(6.4, 9.2, 0.6);
+  }
+  function schildkroete() {
+    ball(5.6, 17.6, 1.8, 1.1, '#b9e07a', '#e4f7b8', '#7aa840'); ball(16.6, 17.6, 1.8, 1.1, '#b9e07a', '#e4f7b8', '#7aa840');
+    ball(19.2, 15, 1.4, 0.8, '#b9e07a', '#e4f7b8', '#7aa840');
+    X.beginPath(); X.moveTo(3.4, 15.6); X.bezierCurveTo(4, 5.2, 18.6, 5.2, 19, 15.6); X.closePath();
+    fillStroke(grad(11, 11, 8, 'g', 'L', 'G'));
+    X.save(); X.clip();
+    [[11.2, 10], [7, 12.6], [15.4, 12.6]].forEach(([x, y]) => { const pts = []; for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; pts.push([x + Math.cos(a) * 2.2, y + Math.sin(a) * 2]); } stroke(pts, 'G', 0.4, true); });
+    shine(8, 8.4, 1.6, 0.7, 0.45);
+    X.restore();
+    X.beginPath(); X.roundRect ? X.roundRect(3, 14.6, 16.4, 2, 1) : X.rect(3, 14.6, 16.4, 2); fillStroke(col('y'));
+    ball(3, 12.6, 2.8, 2.5, '#b9e07a', '#e4f7b8', '#7aa840');
+    eye(2.4, 11.6, 0.95, -0.5, 0);
+    arcLine(1.8, 13.4, 0.8, 0.3, Math.PI - 0.6, INK, 0.33);
+    blush(3.8, 13.6, 0.6);
+  }
+  function pirat() {
+    // Kanone
+    ball(7.4, 28.4, 2.4, 2.4, 'b', '#d39a64', 'B'); ell(7.4, 28.4, 0.8, 0.8, 'B', false);
+    X.save(); X.translate(7, 24.6); X.rotate(-0.12);
+    X.beginPath(); X.roundRect ? X.roundRect(-6, -2.4, 11, 4.8, 2) : X.rect(-6, -2.4, 11, 4.8); fillStroke(grad(0, -1, 6, '#5a6070', '#9aa2b2', '#2a2e38'));
+    ell(-6, 0, 1, 2.6, '#3a3f4c'); ell(-6.2, 0, 0.5, 1.5, INK, false);
+    X.restore();
+    // Beine und Bauch
+    ball(16.4, 29.2, 2.6, 1.6, '#3a2412'); ball(23.4, 29.2, 2.6, 1.6, '#3a2412');
+    X.save(); X.beginPath(); X.ellipse(20, 22.4, 7, 6.6, 0, 0, Math.PI * 2); fillStroke('#ffffff'); X.clip();
+    X.fillStyle = col('r'); for (let y = 16.4; y < 30; y += 2.6) X.fillRect(12, y, 16, 1.3);
+    X.restore();
+    X.beginPath(); X.roundRect ? X.roundRect(13.2, 24.4, 13.6, 2, 0.8) : X.rect(13.2, 24.4, 13.6, 2); fillStroke(col('B'));
+    X.beginPath(); X.roundRect ? X.roundRect(18.6, 24, 2.8, 2.8, 0.5) : X.rect(18.6, 24, 2.8, 2.8); fillStroke(col('y'));
+    ball(13.2, 21.4, 2, 3, 's', '#fff0de', 'S', true, 0.4);
+    // Kopf
+    ball(19.6, 11.8, 6, 5.8, 's', '#fff0de', 'S');
+    X.beginPath(); X.moveTo(13.8, 12.4); X.quadraticCurveTo(14.2, 19.6, 19.6, 19.4); X.quadraticCurveTo(25.2, 19.6, 25.4, 12.4); X.quadraticCurveTo(19.6, 15.6, 13.8, 12.4); X.closePath();
+    fillStroke(grad(19.6, 16, 6, 'b', '#c98a52', 'B'));
+    X.beginPath(); X.moveTo(17, 15.4); X.quadraticCurveTo(18.6, 17.2, 20.6, 15.6); X.closePath(); fillStroke(col('R'));
+    ell(15.4, 12.2, 1.4, 1.2, '#f4b48c');
+    eye(17, 10, 1.1, -0.5, 0);
+    stroke([[19, 8.4], [25.6, 6.6]], INK, 0.4); ell(21.6, 10, 1.6, 1.4, INK, false);
+    blush(16.2, 13.4, 0.8);
+    // Hut
+    X.beginPath(); X.moveTo(11.6, 7.4); X.quadraticCurveTo(19.6, 3.4, 27.6, 7.4); X.quadraticCurveTo(25.6, 1, 19.6, 0.8); X.quadraticCurveTo(13.6, 1, 11.6, 7.4); X.closePath();
+    fillStroke(grad(19.6, 4, 8, '#2b3550', '#56658a', '#151b2c'));
+    stroke([[12.6, 6.6], [19.6, 3.8], [26.6, 6.6]], 'y', 0.45);
+    X.beginPath(); X.moveTo(18.2, 2.4); X.quadraticCurveTo(19.6, 2, 21, 2.4); X.quadraticCurveTo(20.2, 5, 19.6, 5.6); X.quadraticCurveTo(19, 5, 18.2, 2.4); fillStroke(col('o'));
+    // Papagei
+    ball(28.4, 12.4, 1, 2.8, '#2f86e0', '#8fd0ff', '#1d5fae', true, 0.3);
+    ball(27, 10.6, 2, 2.6, '#46c03f', '#a3e86a', '#2f6f22');
+    ball(26.6, 7.6, 1.6, 1.6, '#46c03f', '#a3e86a', '#2f6f22');
+    poly([[24.6, 7.8], [25.4, 6.8], [25.6, 8.6]], col('y'));
+    dot(26.4, 7.2, 0.35);
+  }
+
   // ---------- Kleinkram ----------
   function starPath(cx, cy, ro, ri) {
     const pts = [];
@@ -602,6 +694,11 @@ window.SPR = (function () {
     eichhoernchen: [20, 20, eichhoernchen], ziege: [20, 20, ziege], baer: [32, 32, baer],
     frostblume: [20, 20, frostblume], pinguin: [20, 20, pinguin], pinguin2: [20, 20, pinguin2],
     robbe: [20, 20, () => robbe(true)], robbe2: [20, 20, () => robbe(false)], eisbaerkind: [20, 20, eisbaerkind], eisbaer: [32, 32, eisbaer],
+    kokoskanone: [20, 20, () => kokoskanone(false)], kokoskanone2: [20, 20, () => kokoskanone(true)],
+    krabbe: [20, 20, krabbe], moewe: [20, 20, () => moewe(true)], moewe2: [20, 20, () => moewe(false)],
+    schildkroete: [20, 20, schildkroete], pirat: [32, 32, pirat],
+    kokosnuss: [8, 8, () => { ball(4, 4, 3, 3, 'b', '#a8713b', '#4a2c14'); dot(3, 3.2, 0.4); dot(4.8, 3.2, 0.4); dot(3.9, 4.8, 0.4); }],
+    kanonenkugel: [8, 8, () => { ball(4, 4, 3, 3, '#5a6070', '#9aa2b2', '#2a2e38'); shine(3, 2.8, 0.9, 0.5, 0.8); }],
     schneeflocke: [10, 10, () => {
       for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3, dx = Math.cos(a) * 4.2, dy = Math.sin(a) * 4.2; stroke([[5 - dx, 5 - dy], [5 + dx, 5 + dy]], '#3c8fd0', 1.3); }
       for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3, dx = Math.cos(a) * 4, dy = Math.sin(a) * 4; stroke([[5 - dx, 5 - dy], [5 + dx, 5 + dy]], '#ffffff', 0.6); }

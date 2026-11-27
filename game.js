@@ -28,7 +28,8 @@
     doppel:  { name: 'Doppel-Schnapp', cost: 150, cd: 6, hp: 6,  rate: 1.4, info: 'Zwei Köpfe! Spuckt nach vorne und nach hinten.' },
     atompilz: { name: 'Atompilz',     cost: 250, cd: 40, hp: 99, fuse: 1.6, info: 'Riesen-BUMM! Alle Tiere werden zu Schmetterlingen.' },
     mondblume: { name: 'Mondblume',   cost: 25,  cd: 5,  hp: 5,  info: 'Die Sonnenblume schläft nachts. Die Mondblume macht Taler im Dunkeln!' },
-    frostblume: { name: 'Frost-Blume', cost: 125, cd: 8, hp: 6,  rate: 2.2, info: 'Spuckt Schneeflocken. Getroffene Tiere frieren kurz ein!' }
+    frostblume: { name: 'Frost-Blume', cost: 125, cd: 8, hp: 6,  rate: 2.2, info: 'Spuckt Schneeflocken. Getroffene Tiere frieren kurz ein!' },
+    kokoskanone: { name: 'Kokos-Kanone', cost: 175, cd: 8, hp: 7, rate: 3.2, info: 'BUMM! Schießt dicke Kokosnüsse – die zählen dreifach!' }
   };
   PLANTS.sonne.role = PLANTS.mondblume.role = 'sun';
   const ANIMALS = {
@@ -47,7 +48,14 @@
     eisbaerkind: { name: 'Eisbär-Kind Knut', hp: 12, speed: 4.5, bite: 1.5, info: 'Klein, aber ganz schön stark!' },
     eisbaer:   { name: 'Eisbär Eisbert',    hp: 80, speed: 3,   bite: 3.5, boss: true, power: 'freeze', info: 'Der Eis-König! Er pustet Pflanzen zu Eisblöcken.' }
   };
+  Object.assign(ANIMALS, {
+    krabbe:    { name: 'Krabbe Kalle',      hp: 5,  speed: 7,   bite: 1,   lane: true, info: 'Läuft seitwärts und wechselt plötzlich die Bahn!' },
+    moewe:     { name: 'Möwe Mia',          hp: 4,  speed: 11,  bite: 1,   fly: true, info: 'Fliegt über die Pflanzen und landet ganz vorne.' },
+    schildkroete: { name: 'Schildkröte Tilda', hp: 8, speed: 4, bite: 1,   armor: true, info: 'Ihr Panzer ist hart – jeder Treffer zählt nur halb.' },
+    pirat:     { name: 'Pirat Paule',       hp: 90, speed: 3,   bite: 3.5, boss: true, power: 'cannon', every: 7, info: 'Arr! Er will die Karotten als Schatz – und hat eine Kanone!' }
+  });
   const W3 = ['sonne', 'schnapp', 'frostblume', 'doppel', 'kaktus', 'mampfi', 'kirsche', 'atompilz'];
+  const W4 = ['sonne', 'schnapp', 'kokoskanone', 'doppel', 'kaktus', 'blubber', 'kirsche', 'atompilz'];
   const W2 = ['mondblume', 'schnapp', 'doppel', 'kaktus', 'blubber', 'mampfi', 'kirsche', 'atompilz'];
   const LEVELS = [
     { plants: ['sonne', 'schnapp'], intro: [{ plant: 'schnapp' }, { plant: 'sonne' }, { animal: 'schnecke' }], waves: { schnecke: 5 }, first: 18, gap: 12 },
@@ -81,7 +89,18 @@
     { plants: W3, intro: [], waves: { robbe: 4, eisbaerkind: 3, waschbaer: 3 }, first: 15, gap: 7.8 },
     { plants: W3, intro: [], waves: { pinguin: 5, robbe: 4, eisbaerkind: 3 }, first: 16, gap: 7.5 },
     { plants: W3, intro: [], waves: { pinguin: 4, robbe: 4, eisbaerkind: 3, igel: 3, ziege: 2 }, first: 16, gap: 7 },
-    { plants: W3, intro: [{ animal: 'eisbaer' }], waves: { pinguin: 4, robbe: 3, eisbaerkind: 3, eichhoernchen: 3 }, first: 15, gap: 6.8, boss: 'eisbaer' }
+    { plants: W3, intro: [{ animal: 'eisbaer' }], waves: { pinguin: 4, robbe: 3, eisbaerkind: 3, eichhoernchen: 3 }, first: 15, gap: 6.8, boss: 'eisbaer' },
+    // Welt 4: Strandwelt
+    { plants: W4, intro: [{ plant: 'kokoskanone' }, { animal: 'krabbe' }], waves: { schnecke: 2, hase: 3, krabbe: 4 }, first: 16, gap: 9.5 },
+    { plants: W4, intro: [{ animal: 'moewe' }], waves: { krabbe: 3, moewe: 3, hase: 3 }, first: 16, gap: 9 },
+    { plants: W4, intro: [], waves: { moewe: 4, krabbe: 3, pinguin: 3 }, first: 16, gap: 8.8 },
+    { plants: W4, intro: [{ animal: 'schildkroete' }], waves: { krabbe: 3, schildkroete: 3, moewe: 2 }, first: 16, gap: 8.8 },
+    { plants: W4, intro: [], waves: { schildkroete: 3, moewe: 4, igel: 3 }, first: 15, gap: 8.4 },
+    { plants: W4, intro: [], waves: { krabbe: 4, schildkroete: 3, robbe: 3 }, first: 15, gap: 8 },
+    { plants: W4, intro: [], waves: { moewe: 5, krabbe: 4, ziege: 2 }, first: 15, gap: 7.8 },
+    { plants: W4, intro: [], waves: { schildkroete: 4, krabbe: 4, moewe: 3 }, first: 16, gap: 7.5 },
+    { plants: W4, intro: [], waves: { krabbe: 4, moewe: 4, schildkroete: 3, waschbaer: 3 }, first: 16, gap: 7 },
+    { plants: W4, intro: [{ animal: 'pirat' }], waves: { krabbe: 4, moewe: 3, schildkroete: 3, robbe: 2 }, first: 15, gap: 6.8, boss: 'pirat' }
   ];
   const NL = LEVELS.length;
 
@@ -92,14 +111,17 @@
     night: { sky: ['#141a40', '#2c3a78'], back: ['#141a40', '#3b4c8f'], grass: ['#4a9a5c', '#418d53', '#2f6f45', '#2a6640', '#2f6f45'],
       hills: ['#3f8350', '#346f44', '#2c603b', '#275635'], map: 'rgba(44,96,59,0.55)', path: '#c9d4ff', node: '#b8c6ff', orb: 'mond', stars: true, sunRate: 1.6, ambient: 'fireflies', hud: 'igel' },
     eis: { sky: ['#8fcff7', '#dff3ff'], back: ['#8fcff7', '#eaf8ff'], grass: ['#f2faff', '#e0eff9', '#c8dcea', '#bdd3e3', '#c9e2f2'],
-      hills: ['#ffffff', '#eaf5fc', '#dcecf6', '#cfe3f0'], map: 'rgba(214,234,247,0.6)', path: '#6aaedc', node: '#bfe6ff', orb: 'sun', sunRate: 1.15, ambient: 'snow', hud: 'pinguin' }
+      hills: ['#ffffff', '#eaf5fc', '#dcecf6', '#cfe3f0'], map: 'rgba(214,234,247,0.6)', path: '#6aaedc', node: '#bfe6ff', orb: 'sun', sunRate: 1.15, ambient: 'snow', hud: 'pinguin' },
+    strand: { sky: ['#5cc8ff', '#c8f0ff'], back: ['#5cc8ff', '#d8f6ff'], grass: ['#f6dea0', '#efd28e', '#3fb6e0', '#36a8d6', '#e2c27a'],
+      hills: ['#f3d998', '#ebcc84', '#e8cf8c', '#d9b86e'], map: 'rgba(246,222,160,0.55)', path: '#3fb6e0', node: '#ffd08a', orb: 'sun', sunRate: 1, sea: true, wave: true, hud: 'krabbe' }
   };
   const WORLDS = [
     { name: 'Sonnen-Garten', done: 'Garten gerettet!', theme: THEMES.garden },
     { name: 'Nacht-Garten', done: 'Nacht-Garten gerettet!', theme: THEMES.night },
-    { name: 'Eiswelt', done: 'Eiswelt gerettet!', theme: THEMES.eis }
+    { name: 'Eiswelt', done: 'Eiswelt gerettet!', theme: THEMES.eis },
+    { name: 'Strandwelt', done: 'Strand gerettet!', theme: THEMES.strand }
   ];
-  const SOON = 'Strandwelt';
+  const SOON = 'Unterwasserwelt';
   const worldOf = (n) => Math.floor(n / 10);
   LEVELS.forEach((L, i) => { L.world = worldOf(i); L.theme = WORLDS[L.world].theme; });
 
@@ -185,6 +207,9 @@
         case 'hop': this.tone(380, 0.22, 'sine', 0.12, 980); break;
         case 'freeze': [1568, 2093, 2637].forEach((f, i) => this.tone(f, 0.14, 'triangle', 0.05, f * 1.1, i * 0.05)); break;
         case 'plopp': this.tone(480, 0.1, 'square', 0.07, 900); break;
+        case 'wave': this.noise(1.4, 0.22, 0, 700); this.noise(0.8, 0.12, 0.6, 2000); break;
+        case 'cannon': this.noise(0.3, 0.3, 0, 600); this.tone(130, 0.22, 'sine', 0.25, 50); break;
+        case 'splash': this.noise(0.4, 0.22, 0, 2600); this.tone(700, 0.25, 'sine', 0.08, 200); break;
         case 'ram': this.noise(0.25, 0.3, 0, 900); this.tone(150, 0.2, 'square', 0.12, 70); break;
         case 'roll': this.tone(600, 0.25, 'triangle', 0.09, 250); break;
         case 'flee': [700, 1100].forEach((f, i) => this.tone(f, 0.12, 'square', 0.05, f * 1.4, 0.15 + i * 0.1)); break;
@@ -253,7 +278,8 @@
       animals: [], shots: [], suns: [], fx: [], time: 0, skyT: 4,
       spawn: buildSpawns(L), si: 0, sel: null, cd: {}, endT: 0, result: null, paused: false,
       speedF: Math.max(0.75, 1 - 0.08 * fails), banner: 0, bannerText: '', cols: COLS,
-      tut: (n === 0 && !save.stars[0]) ? 0 : -1, stars: 0, shake: {}, booms: [], quake: 0
+      tut: (n === 0 && !save.stars[0]) ? 0 : -1, stars: 0, shake: {}, booms: [], quake: 0,
+      balls: [], wave: null, waveT: L.theme.wave ? 28 : 0
     };
     let changed = false;
     for (const t of L.plants) if (!save.seen.includes(t)) { save.seen.push(t); changed = true; }
@@ -401,6 +427,13 @@
           Snd.play('bubble');
         }
         break;
+      case 'kokoskanone':
+        if (p.t <= 0 && enemyAhead(p.row, x)) {
+          p.t = PLANTS.kokoskanone.rate; p.anim = 0.3;
+          G.shots.push({ kind: 'coconut', row: p.row, x: x + 16, vx: 140 });
+          Snd.play('cannon');
+        }
+        break;
       case 'frostblume':
         if (p.t <= 0 && enemyAhead(p.row, x)) {
           p.t = PLANTS.frostblume.rate; p.anim = 0.3;
@@ -451,7 +484,7 @@
       if (!a.shield) G.fx.push({ kind: 'spr', spr: 'berry', x: a.x - 8, y: rowY(a.row) - 22, vx: 40, vy: -90, g: 200, life: 1, max: 1, sc: 1.6 });
       return;
     }
-    a.hp -= 1; a.flash = 1;
+    a.hp -= (s.kind === 'coconut' ? 3 : 1) * (ANIMALS[a.type].armor ? 0.5 : 1); a.flash = 1;
     if (s.kind === 'snow') { a.frozenT = ANIMALS[a.type].boss ? 0.5 : 1.5; Snd.play('freeze'); }
     if (ANIMALS[a.type].roll && !a.rolled && a.hp > 0) { a.rolled = true; Snd.play('roll'); }
     if (s.kind === 'bubble') a.slowT = 4;
@@ -485,6 +518,16 @@
     return null;
   }
   function bossPower(a, kind) {
+    if (kind === 'cannon') {
+      const p = frontPlant(a);
+      if (!p) return;
+      Snd.play('cannon');
+      G.quake = Math.max(G.quake, 0.15);
+      G.fx.push({ kind: 'txt', text: 'Arr!', x: a.x + 6, y: rowY(a.row) - 52, vx: 0, vy: -16, g: 0, life: 1, max: 1, color: '#fff', size: 14 });
+      for (let i = 0; i < 6; i++) G.fx.push({ kind: 'px', x: a.x - 34, y: rowY(a.row) - 4, vx: rnd(-40, -10), vy: rnd(-30, 10), g: -20, life: 0.6, max: 0.6, color: '#d8dce8', size: 5 });
+      G.balls.push({ x0: a.x - 34, y0: rowY(a.row) - 4, x1: cellX(p.col), y1: rowY(p.row) + 4, t: 0, dur: 0.9, p });
+      return;
+    }
     if (kind === 'freeze') {
       const p = frontPlant(a);
       if (!p) return;
@@ -509,8 +552,10 @@
     // Boss-Fähigkeit
     if (d.power && (a.state === 'walk' || a.state === 'eat')) {
       a.pt -= dt;
-      if (a.pt <= 0) { a.pt = 8; bossPower(a, d.power); }
+      if (a.pt <= 0) { a.pt = d.every || 8; bossPower(a, d.power); }
     }
+    if (a.ly) a.ly += (0 - a.ly) * Math.min(1, dt * 6);
+    if (a.pushT > 0 && a.state === 'walk') { a.pushT -= dt; a.x = Math.min(a.x + CELL / 0.6 * dt, fieldR() + 10); a.y = 0; return; }
     if (a.slowT > 0) a.slowT -= dt;
     const slow = a.slowT > 0 ? 0.5 : 1;
     switch (a.state) {
@@ -528,6 +573,22 @@
         // Eichhörnchen springt über eine Pflanze
         if (a.jt > 0) { a.jt -= dt; a.x -= CELL * 1.5 / 0.7 * dt; a.y = -Math.sin(Math.max(0, a.jt) / 0.7 * Math.PI) * 30; if (a.x <= FX + 4) steal(a); break; }
         if (d.hop) a.y = -Math.abs(Math.sin(a.t * 7)) * 5;
+        // Möwe fliegt über die ersten Pflanzen
+        if (d.fly && !a.landed) {
+          a.y = -24 + Math.sin(a.t * 6) * 3;
+          a.x -= d.speed * G.speedF * slow * dt;
+          if (a.x < FX + CELL * 2.5) { a.landed = true; a.y = 0; }
+          break;
+        }
+        // Krabbe wechselt seitwärts die Bahn
+        if (d.lane) {
+          a.lt = (a.lt === undefined ? rnd(2, 4) : a.lt) - dt;
+          if (a.lt <= 0) {
+            a.lt = rnd(3, 4.5);
+            const nr = a.row + (a.row === 0 ? 1 : a.row === LANES - 1 ? -1 : (Math.random() < 0.5 ? -1 : 1));
+            a.ly = (a.row - nr) * CELL; a.row = nr;
+          }
+        }
         const p = plantAt(a);
         if (p) {
           a.slid = true;
@@ -618,6 +679,27 @@
     updateSuns(dt);
     G.fx = updateFx(G.fx, dt);
     if (G.banner > 0) G.banner -= dt;
+    // Welle am Strand: läuft übers Feld und zieht beim Zurücklaufen alle Tiere ein Stück ins Meer
+    if (G.waveT > 0) {
+      G.waveT -= dt;
+      if (G.waveT <= 0) { G.wave = { t: 0 }; G.waveT = rnd(28, 34); G.banner = 1.6; G.bannerText = 'Achtung, Welle!'; Snd.play('wave'); }
+    }
+    if (G.wave) {
+      const was = G.wave.t; G.wave.t += dt;
+      if (was < 0.7 && G.wave.t >= 0.7) for (const a of G.animals) if (a.state === 'walk' || a.state === 'eat') { a.pushT = 0.6; if (a.state === 'eat') a.state = 'walk'; }
+      if (G.wave.t > 1.4) G.wave = null;
+    }
+    for (const b of G.balls) {
+      b.t += dt;
+      if (b.t >= b.dur) {
+        b.dead = true;
+        Snd.play('splash');
+        G.fx.push({ kind: 'txt', text: 'PLATSCH!', x: b.x1, y: b.y1 - 24, vx: 0, vy: -24, g: 0, life: 0.9, max: 0.9, color: '#9fe8ff', size: 13 });
+        for (let i = 0; i < 10; i++) G.fx.push({ kind: 'px', x: b.x1, y: b.y1, vx: rnd(-60, 60), vy: rnd(-110, -40), g: 260, life: 0.6, max: 0.6, color: i % 2 ? '#9fe8ff' : '#ffffff', size: 3 });
+        if (!b.p.dead) { b.p.hp -= 4; b.p.flash = 1; if (b.p.hp <= 0) killPlant(b.p); }
+      }
+    }
+    G.balls = G.balls.filter((b) => !b.dead);
     for (const b of G.booms) b.t += dt;
     G.booms = G.booms.filter((b) => b.t < b.dur);
     if (G.quake > 0) G.quake = Math.max(0, G.quake - dt);
@@ -868,6 +950,11 @@
         ctx.beginPath(); ctx.ellipse(x, y, 24, 8, 0, 0, Math.PI * 2); ctx.ellipse(x + 16, y - 4, 16, 8, 0, 0, Math.PI * 2); ctx.fill();
       }
     }
+    if (th.sea) {
+      ctx.fillStyle = '#3fb6e0'; ctx.fillRect(0, H * 0.5, W, H * 0.24);
+      ctx.fillStyle = 'rgba(255,255,255,0.7)';
+      for (let i = 0; i < 9; i++) { const x = ((i * 83 + T * 12) % (W + 40)) - 20; ctx.fillRect(x, H * 0.54 + (i % 3) * 8, 14, 2); }
+    }
     const hl = th.hills;
     ctx.fillStyle = hl[0]; ctx.beginPath(); ctx.ellipse(W * 0.25, H * 0.72, W * 0.45, H * 0.25, 0, Math.PI, 0); ctx.fill();
     ctx.fillStyle = hl[1]; ctx.beginPath(); ctx.ellipse(W * 0.8, H * 0.75, W * 0.4, H * 0.22, 0, Math.PI, 0); ctx.fill();
@@ -910,6 +997,7 @@
     if (age < 0.25) { o.sy = age / 0.25; o.sx = age / 0.25; }
     if (p.type === 'schnapp' && p.anim > 0) name = 'schnapp2';
     if (p.type === 'doppel' && p.anim > 0) name = 'doppel2';
+    if (p.type === 'kokoskanone' && p.anim > 0) { name = 'kokoskanone2'; o.sx = 0.92; }
     if (p.type === 'kirsche' || p.type === 'atompilz') {
       const f = 1 - Math.max(0, p.t) / PLANTS[p.type].fuse;
       o.sx = o.sy = 1 + f * (p.type === 'atompilz' ? 0.35 : 0.25) + Math.sin(T * 25) * 0.04 * f;
@@ -930,7 +1018,7 @@
   function drawAnimal(a) {
     const d = ANIMALS[a.type];
     if (a.state === 'gulp') return;
-    const ground = rowBottom(a.row) - 3;
+    const ground = rowBottom(a.row) - 3 + (a.ly || 0);
     if (a.state === 'under') {
       spr('mound', a.x, ground + 2, 2, { sx: 1 + Math.sin(a.t * 12) * 0.06 });
       return;
@@ -946,6 +1034,8 @@
     if (a.state === 'flee') o.rot = -0.15;
     if (d.slide && !a.slid && a.state === 'walk') { name = 'pinguin2'; o.rot = 0; }
     if (d.shield && !a.shield) name = 'robbe2';
+    if (d.fly) { name = a.landed || a.state !== 'walk' ? 'moewe2' : 'moewe'; if (name === 'moewe') o.rot = 0; }
+    if (a.pushT > 0 && a.state === 'walk') o.rot = 0.3;
     if (a.frozenT > 0) o.rot = 0;
     if (a.jt > 0 && a.state === 'walk') o.rot = -0.35;
     if (a.bt > 0 && a.state === 'walk') o.rot = 0.25;
@@ -969,6 +1059,7 @@
       const y = rowY(s.row) - 6;
       if (s.kind === 'berry') spr('berry', s.x, y, 2, { center: true });
       else if (s.kind === 'snow') spr('schneeflocke', s.x, y, 1.7, { center: true, rot: T * 5 });
+      else if (s.kind === 'coconut') spr('kokosnuss', s.x, y, 2.3, { center: true, rot: T * 8 });
       else spr('bubble', s.x, y + Math.sin(T * 8 + s.x) * 2, 1.6, { center: true });
     }
   }
@@ -1025,6 +1116,18 @@
     }
   }
 
+  function drawWave(t) {
+    const f = t < 0.7 ? t / 0.7 : 1 - (t - 0.7) / 0.7;
+    const front = W - (W - FX - CELL * 0.5) * Math.sin(f * Math.PI / 2);
+    const y0 = TOP, h = LANES * CELL;
+    ctx.fillStyle = 'rgba(63,182,224,0.45)';
+    ctx.beginPath(); ctx.moveTo(W, y0); ctx.lineTo(front, y0);
+    for (let y = y0; y <= y0 + h; y += 10) ctx.lineTo(front + Math.sin(y * 0.15 + T * 8) * 6, y);
+    ctx.lineTo(W, y0 + h); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 4; ctx.beginPath();
+    for (let y = y0; y <= y0 + h; y += 10) { const x = front + Math.sin(y * 0.15 + T * 8) * 6; y === y0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+    ctx.stroke();
+  }
   function drawBooms() {
     for (const b of G.booms) {
       const f = b.t / b.dur;
@@ -1101,6 +1204,11 @@
     drawShots();
     for (const a of G.animals) if (a.state === 'fly' || a.state === 'float' || a.state === 'butterfly') drawAnimal(a);
     drawAmbient(G.L.theme, FX, TOP + 6, LANES * CELL - 12, 6);
+    for (const b of G.balls) {
+      const f = b.t / b.dur;
+      spr('kanonenkugel', b.x0 + (b.x1 - b.x0) * f, b.y0 + (b.y1 - b.y0) * f - Math.sin(Math.PI * f) * 60, 2.4, { center: true });
+    }
+    if (G.wave) drawWave(G.wave.t);
     drawBooms();
     drawFx(G.fx);
     ctx.restore();
@@ -1340,6 +1448,7 @@
     for (const r of threat) {
       if (!cnt(r, 'blubber') && tryP('blubber', r, 2)) return;
       if (!cnt(r, 'frostblume') && tryP('frostblume', r, 2)) return;
+      if (!cnt(r, 'kokoskanone') && tryP('kokoskanone', r, 2)) return;
       if (!cnt(r, 'mampfi') && tryP('mampfi', r, 3)) return;
       if (!cnt(r, 'kaktus') && G.animals.some((a) => a.row === r && active(a) && ANIMALS[a.type].hp >= 8) && tryP('kaktus', r, 5)) return;
     }
