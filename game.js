@@ -298,6 +298,9 @@
   let press = null;       // gedrückter Finger (für den versteckten Eltern-Knopf)
   let gate = null;        // Eltern-Rechenaufgabe
   let sunTaps = [];       // Zeitpunkte der letzten Tipper auf die Sonne
+  let wipe = null, wipeDown = false;   // Wisch-Bild (schwarz-weiß bunt wischen)
+  let winsSession = 0, usedSaveT = 10;
+  const PAUSE_MIN = 60;   // so lange schlafen die Pflanzen, wenn die Spielzeit um ist
   const SUN_X = () => W - 40, SUN_Y = 23, HOLD = 2;
 
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -895,13 +898,16 @@
     if (introIdx >= introList.length) startLevel(introLevel);
   }
 
+  function toLogical(e) {
+    const r = cv.getBoundingClientRect();
+    return [((e.clientX - r.left) * dpr - offX) / scale, (e.clientY - r.top) * dpr / scale];
+  }
   function pointer(e) {
     e.preventDefault();
     Snd.init();
-    const r = cv.getBoundingClientRect();
-    const px = ((e.clientX - r.left) * dpr - offX) / scale;
-    const py = (e.clientY - r.top) * dpr / scale;
+    const [px, py] = toLogical(e);
     if (!portrait) tap(px, py);
+    if (screen === 'wipe' && wipe && !wipe.done && !portrait) { wipeDown = true; wipe.last = null; wipeAt(px, py); }
     const onSun = screen === 'title' && Math.hypot(px - SUN_X(), py - SUN_Y) < 44;
     press = onSun ? { t: T } : null;
     // Alternative für iPhone (dort unterbricht iOS langes Drücken in der Ecke): 5-mal schnell antippen
@@ -911,7 +917,98 @@
     } else sunTaps = [];
   }
   cv.addEventListener('pointerdown', pointer);
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => cv.addEventListener(ev, () => { press = null; }));
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => cv.addEventListener(ev, () => { press = null; wipeDown = false; }));
+  cv.addEventListener('pointermove', (e) => {
+    if (!wipeDown || screen !== 'wipe' || !wipe || wipe.done) return;
+    e.preventDefault();
+    const [px, py] = toLogical(e);
+    wipeAt(px, py);
+  });
+
+  // ---------- Spielzeit-Wecker ----------
+  const timeIsUp = () => save.limit > 0 && save.used >= save.limit * 60;
+  const sleeping = () => save.sleepUntil > 0 && Date.now() < save.sleepUntil;
+  function enterSleep() {
+    save.sleepUntil = Date.now() + PAUSE_MIN * 60000; save.used = 0; store();
+    Snd.music(false);
+    screen = 'sleep';
+  }
+  function tickTimer(dt) {
+    if (TEST || SHOT) return;
+    const counting = save.limit > 0 && (screen === 'map' || screen === 'intro' || screen === 'win' || screen === 'lose' || screen === 'wipe' || (screen === 'play' && G && !G.paused));
+    if (counting) {
+      const now = Date.now();
+      if (save.lastT && now - save.lastT > PAUSE_MIN * 60000) save.used = 0;   // lange nicht gespielt = neue Runde
+      save.lastT = now; save.used = (save.used || 0) + dt;
+      usedSaveT -= dt; if (usedSaveT <= 0) { usedSaveT = 10; store(); }
+    }
+    if (screen === 'play' && G && !G.result && timeIsUp() && !G.lastWarned) { G.lastWarned = true; G.banner = 2.6; G.bannerText = 'Letztes Level, dann Pause!'; }
+    if ((screen === 'map' || screen === 'intro' || screen === 'title') && timeIsUp()) enterSleep();
+    const busy = screen === 'play' && G && !G.result;
+    if (!busy && screen !== 'sleep' && screen !== 'parent' && screen !== 'parentMenu' && sleeping()) screen = 'sleep';
+    if (screen === 'sleep' && !sleeping()) { save.sleepUntil = 0; store(); screen = 'title'; Snd.play('star'); }
+  }
+  // nach einem gewonnenen Level: erst Schlafenszeit prüfen, ab und zu ein Wisch-Bild
+  function afterWin(fn) {
+    if (!TEST && timeIsUp()) { enterSleep(); return; }
+    winsSession++;
+    if (G.L.boss || winsSession % 3 === 0) startWipe(pickWipe(G.level), fn); else fn();
+  }
+
+  // ---------- Wisch-Bild: schwarz-weiße Figur mit dem Finger bunt wischen ----------
+  function pickWipe(level) {
+    if (LEVELS[level].boss) return LEVELS[level].boss;
+    const w = worldOf(level), pool = [];
+    LEVELS.forEach((L, i) => { if (worldOf(i) === w) L.intro.forEach((it) => pool.push(it.plant || it.animal)); });
+    const list = pool.filter((n) => !(ANIMALS[n] && ANIMALS[n].boss));
+    return list[Math.floor(Math.random() * list.length)] || 'schnapp';
+  }
+  function startWipe(name, after) {
+    const c0 = SPR.get(name, 1), S = Math.min(H - 88, 170), sc = S / Math.max(c0.uw, c0.uh);
+    const src = SPR.get(name, sc * scale), w = src.width, h = src.height;
+    const mk = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+    const color = mk(); color.getContext('2d').drawImage(src, 0, 0);
+    const gray = mk(), gx = gray.getContext('2d'); gx.drawImage(src, 0, 0);
+    const id = gx.getImageData(0, 0, w, h), d = id.data, N = 14, need = new Uint8Array(N * N);
+    for (let gy = 0; gy < N; gy++) for (let gxx = 0; gxx < N; gxx++) {
+      const x = Math.floor((gxx + 0.5) / N * w), y = Math.floor((gy + 0.5) / N * h);
+      need[gy * N + gxx] = d[(y * w + x) * 4 + 3] > 100 ? 1 : 0;
+    }
+    for (let i = 0; i < d.length; i += 4) { const l = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11, v = l < 70 ? l : 215 + l * 0.15; d[i] = d[i + 1] = d[i + 2] = v; }
+    gx.putImageData(id, 0, 0);
+    const dw = c0.uw * sc, dh = c0.uh * sc;
+    wipe = { name, after, color, gray, reveal: mk(), dw, dh, x0: W / 2 - dw / 2, y0: Math.max(48, 40 + (H - 40 - 50 - dh) / 2 + 6), N, need, hit: new Uint8Array(N * N),
+      total: need.reduce((s, v) => s + v, 0), done: false, last: null, any: false, doneT: 0 };
+    wipeDown = false;
+    Snd.music(false);
+    screen = 'wipe';
+  }
+  function wipeAt(px, py) {
+    const k = wipe.color.width / wipe.dw, r = 16, rc = wipe.reveal.getContext('2d');
+    const pts = [];
+    if (wipe.last) { const dx = px - wipe.last.x, dy = py - wipe.last.y, n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 6)); for (let i = 1; i <= n; i++) pts.push([wipe.last.x + dx * i / n, wipe.last.y + dy * i / n]); }
+    else pts.push([px, py]);
+    const cw = wipe.dw / wipe.N, ch = wipe.dh / wipe.N;
+    for (const [x, y] of pts) {
+      const lx = x - wipe.x0, ly = y - wipe.y0;
+      rc.save(); rc.beginPath(); rc.arc(lx * k, ly * k, r * k, 0, Math.PI * 2); rc.clip(); rc.drawImage(wipe.color, 0, 0); rc.restore();
+      for (let gy = 0; gy < wipe.N; gy++) for (let gx = 0; gx < wipe.N; gx++) {
+        if (Math.hypot((gx + 0.5) * cw - lx, (gy + 0.5) * ch - ly) < r) wipe.hit[gy * wipe.N + gx] = 1;
+      }
+    }
+    if (lxIn(px, py)) {
+      wipe.any = true;
+      if (Math.random() < 0.35) { const cs = ['#ffd93b', '#ff8fbd', '#66dcf2', '#a3e86a', '#ff9a1f']; menuFx.push({ kind: 'px', x: px + rnd(-8, 8), y: py + rnd(-8, 8), vx: rnd(-30, 30), vy: rnd(-50, -10), g: 60, life: 0.6, max: 0.6, color: cs[Math.floor(Math.random() * cs.length)], size: 3 }); }
+    }
+    wipe.last = { x: px, y: py };
+    let got = 0; for (let i = 0; i < wipe.need.length; i++) if (wipe.need[i] && wipe.hit[i]) got++;
+    if (got >= wipe.total * 0.88) {
+      wipe.done = true; wipe.doneT = T; wipeDown = false;
+      rc.drawImage(wipe.color, 0, 0);
+      Snd.play('win'); confetti(menuFx, 50);
+    }
+  }
+  function lxIn(px, py) { return px > wipe.x0 && px < wipe.x0 + wipe.dw && py > wipe.y0 && py < wipe.y0 + wipe.dh; }
 
   // ---------- Eltern-Freischaltung: Sonne im Startbildschirm 2 s gedrückt halten ----------
   function openGate() {
@@ -919,7 +1016,7 @@
     const opts = [sum];
     while (opts.length < 3) { const v = sum + (Math.random() < 0.5 ? -1 : 1) * (1 + Math.floor(Math.random() * 3)); if (!opts.includes(v)) opts.push(v); }
     opts.sort(() => Math.random() - 0.5);
-    gate = { a, b, sum, opts };
+    gate = { a, b, sum, opts, back: screen === 'sleep' ? 'sleep' : 'title' };
     Snd.play('click');
     screen = 'parent';
   }
@@ -1543,8 +1640,8 @@
       spr('schnapp2', p.x + 46, p.y + 160 - Math.abs(Math.sin(T * 5)) * 8, 2.4);
     }
     const by = p.y + Math.min(220, H - 16) - 40;
-    roundBtn(W / 2 + (last ? 100 : final ? 58 : 60), by, 24, '#2f86e0', 'map', () => toMap(Math.min(G.level + 1, save.max - 1)));
-    if (!last) roundBtn(W / 2 + 118, by, 28, '#46c03f', 'play', () => openLevel(G.level + 1));
+    roundBtn(W / 2 + (last ? 100 : final ? 58 : 60), by, 24, '#2f86e0', 'map', () => afterWin(() => toMap(Math.min(G.level + 1, save.max - 1))));
+    if (!last) roundBtn(W / 2 + 118, by, 28, '#46c03f', 'play', () => afterWin(() => openLevel(G.level + 1)));
     drawFx(G.fx);
   }
   function drawLose() {
@@ -1582,20 +1679,81 @@
     }
   }
   function drawParent() {
-    drawTitle();
+    if (gate.back === 'sleep') drawSleep(); else drawTitle();
     buttons = [];
     dim(0.5);
     const ph = Math.min(200, H - 16), p = panel(300, ph);
     txt('Für Eltern', W / 2, p.y + 24, 18, '#ffd93b');
-    txt('Alle Welten freischalten?', W / 2, p.y + 50, 12, '#5a3a00', 'center', null);
+    txt('Bitte rechnen:', W / 2, p.y + 50, 12, '#5a3a00', 'center', null);
     txt('Wie viel ist ' + gate.a + ' + ' + gate.b + '?', W / 2, p.y + 80, 16, '#fff');
     gate.opts.forEach((v, i) => {
       const bx = W / 2 - 105 + i * 75, by = p.y + 102;
       rrect(bx, by, 60, 40, 10, '#ffd93b', '#1d1a2f', 2.5);
       txt(String(v), bx + 30, by + 21, 18, '#fff');
-      button(bx, by, 60, 40, () => { if (v === gate.sum) unlockAll(); else { Snd.play('nope'); screen = 'title'; } });
+      button(bx, by, 60, 40, () => { if (v === gate.sum) { Snd.play('click'); screen = 'parentMenu'; } else { Snd.play('nope'); screen = gate.back; } });
     });
-    roundBtn(p.x + 300 - 22, p.y + 22, 13, '#2f86e0', 'home', () => { screen = 'title'; });
+    roundBtn(p.x + 300 - 22, p.y + 22, 13, '#2f86e0', 'home', () => { screen = gate.back; });
+  }
+  function textBtn(x, y, w, h, label, color, fn) {
+    rrect(x, y + 3, w, h, 10, 'rgba(0,0,0,0.25)');
+    rrect(x, y, w, h, 10, color, '#1d1a2f', 2.5);
+    txt(label, x + w / 2, y + h / 2 + 1, 12, '#fff');
+    button(x, y, w, h, fn);
+  }
+  function drawParentMenu() {
+    if (gate && gate.back === 'sleep') drawSleep(); else drawTitle();
+    buttons = [];
+    dim(0.5);
+    const pw = 340, ph = Math.min(206, H - 10), p = panel(pw, ph);
+    txt('Eltern-Bereich', W / 2, p.y + 20, 17, '#ffd93b');
+    txt('Spielzeit-Wecker:', W / 2, p.y + 44, 12, '#5a3a00', 'center', null);
+    [0, 10, 15, 20, 30].forEach((m, i) => {
+      const bx = p.x + 22 + i * 61, by = p.y + 56, on = (save.limit || 0) === m;
+      rrect(bx, by, 54, 32, 9, on ? '#46c03f' : '#efe2c4', '#1d1a2f', 2.5);
+      txt(m ? m + ' Min' : 'Aus', bx + 27, by + 17, 12, on ? '#fff' : '#5a3a00', 'center', on ? undefined : null);
+      button(bx, by, 54, 32, () => { save.limit = m; save.used = 0; store(); Snd.play('click'); });
+    });
+    txt(save.limit ? 'Danach gehen die Pflanzen ' + PAUSE_MIN + ' Minuten schlafen.' : 'Kein Zeitlimit.', W / 2, p.y + 102, 10, '#5a3a00', 'center', null);
+    const acts = [];
+    if (sleeping()) acts.push(['Jetzt weiterspielen', '#46c03f', () => { save.sleepUntil = 0; save.used = 0; store(); screen = 'title'; }]);
+    if (save.max < NL) acts.push(['Alle Welten frei', '#5b4fd6', unlockAll]);
+    acts.forEach(([label, c, fn], i) => { const bw = 140, bx = W / 2 - (acts.length * bw + (acts.length - 1) * 12) / 2 + i * (bw + 12); textBtn(bx, p.y + 118, bw, 30, label, c, fn); });
+    if (save.limit) txt('Gespielt: ' + Math.floor((save.used || 0) / 60) + ' von ' + save.limit + ' Min', W / 2, p.y + ph - 16, 10, '#8a6a30', 'center', null);
+    roundBtn(p.x + pw - 22, p.y + 22, 13, '#2f86e0', 'home', () => { screen = sleeping() ? 'sleep' : 'title'; });
+  }
+  function drawSleep() {
+    drawBackdrop(WORLDS[1].theme);
+    buttons = [];
+    const gx = H * 0.86, sc = Math.min(4.5, H / 56);
+    spr('schnappzz', W * 0.2, gx, sc, { sy: 1 + Math.sin(T * 1.5) * 0.04 });
+    spr('sonnezz', W * 0.36, gx, sc * 0.8, { sy: 1 + Math.sin(T * 1.5 + 1) * 0.04 });
+    spr('kaktuszz', W * 0.5, gx, sc * 0.75, { sy: 1 + Math.sin(T * 1.5 + 2) * 0.04 });
+    for (let i = 0; i < 4; i++) { const k = (T * 0.35 + i / 4) % 1; txt('z', W * 0.24 + k * 50, gx - sc * 18 - k * 46, 12 + k * 14, 'rgba(255,255,255,' + (1 - k).toFixed(2) + ')', 'center', null); }
+    txt('Die Pflanzen schlafen jetzt', W * 0.62, H * 0.42, Math.min(22, W / 22), '#ffd93b', 'center', '#1d1a2f', 5);
+    txt('Später geht' + String.fromCharCode(39) + 's weiter!', W * 0.62, H * 0.42 + 28, 15, '#fff', 'center', '#1d1a2f', 4);
+    const left = Math.max(1, Math.ceil((save.sleepUntil - Date.now()) / 60000));
+    txt('noch ' + left + ' Min', W - 50, H - 14, 10, 'rgba(255,255,255,0.75)', 'center', null);
+    textBtn(10, H - 30, 60, 22, 'Eltern', '#7a7f8e', () => openGate());
+  }
+  function drawWipe() {
+    const th = G ? G.L.theme : THEMES.garden;
+    drawBackdrop(th);
+    dim(0.25);
+    buttons = [];
+    const w = wipe;
+    rrect(w.x0 - 14, w.y0 - 10, w.dw + 28, w.dh + 20, 18, '#fffaf0', '#1d1a2f', 3);
+    ctx.drawImage(w.gray, w.x0, w.y0, w.dw, w.dh);
+    ctx.drawImage(w.reveal, w.x0, w.y0, w.dw, w.dh);
+    if (w.done) {
+      const d = ANIMALS[w.name] || PLANTS[w.name];
+      txt('Toll gemalt!', W / 2, 22, 22, '#ffd93b', 'center', '#1d1a2f', 5);
+      if (d) txt(d.name, W / 2, H - 22, 15, '#fff', 'center', '#1d1a2f', 4);
+      roundBtn(W - 40, H - 34, 24 + Math.sin(T * 5) * 2, '#46c03f', 'play', () => { const fn = w.after; wipe = null; fn(); });
+    } else {
+      txt('Wisch das Bild bunt!', W / 2, 22, 20, '#ffd93b', 'center', '#1d1a2f', 5);
+      if (!w.any) { const k = (T * 0.8) % 1; spr('hand', w.x0 + w.dw * (0.25 + k * 0.5), w.y0 + w.dh * (0.45 + Math.sin(k * Math.PI * 2) * 0.12), 2.2); }
+      roundBtn(W - 30, H - 26, 15, '#9aa0aa', 'play', () => { const fn = w.after; wipe = null; fn(); });
+    }
   }
 
   function mapNodes() {
@@ -1691,6 +1849,9 @@
     else if (screen === 'lose') drawLose();
     else if (screen === 'sheet') drawSheet();
     else if (screen === 'parent') drawParent();
+    else if (screen === 'parentMenu') drawParentMenu();
+    else if (screen === 'sleep') drawSleep();
+    else if (screen === 'wipe' && wipe) drawWipe();
     drawFx(menuFx);
     ctx.restore();
   }
@@ -1700,6 +1861,7 @@
     if (screen === 'play' && G && !G.paused && !SHOT) update(dt);
     else if (G && (screen === 'win' || screen === 'lose')) G.fx = updateFx(G.fx, dt);
     menuFx = updateFx(menuFx, dt);
+    tickTimer(dt);
     if (press && screen === 'title' && T - press.t >= HOLD) { press = null; openGate(); }
     if ((screen === 'title' || screen === 'map') && Snd.musicWanted) Snd.music(false);
   }
@@ -1815,6 +1977,13 @@
     else if (kind === 'sheet') screen = 'sheet';
     else if (kind === 'parent') openGate();
     else if (kind === 'unlock') { save.max = 3; unlockAll(); }
+    else if (kind === 'sleep') { save.sleepUntil = Date.now() + 42 * 60000; screen = 'sleep'; }
+    else if (kind === 'pmenu') { gate = { back: qs.has('slept') ? 'sleep' : 'title' }; save.limit = 20; save.used = 13 * 60; if (qs.has('slept')) save.sleepUntil = Date.now() + 42 * 60000; screen = 'parentMenu'; }
+    else if (kind === 'wipe') {
+      startWipe(qs.get('fig') || 'drache', () => { screen = 'map'; });
+      const n = +(qs.get('strokes') || 3);
+      for (let s = 0; s < n && !wipe.done; s++) { wipe.last = null; for (let i = 0; i <= 40; i++) wipeAt(wipe.x0 + wipe.dw * i / 40, wipe.y0 + wipe.dh * (0.1 + s * 0.12) + Math.sin(i * 0.5) * 8); }
+    }
     else if (kind === 'hold') { screen = 'title'; press = { t: -1.2 }; }
     else if (kind === 'taps') {
       // simuliert 5 echte Fingertipps auf die Sonne

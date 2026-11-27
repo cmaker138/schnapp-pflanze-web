@@ -49,12 +49,14 @@ window.SPR = (function () {
     X.lineWidth = w || LINE; X.strokeStyle = col(color || INK); X.lineCap = 'round'; X.stroke();
   }
   function shine(cx, cy, rx, ry, a, rot) { X.save(); X.globalAlpha = a || 0.55; ell(cx, cy, rx, ry, '#ffffff', false, rot === undefined ? -0.5 : rot); X.restore(); }
+  let SLEEP = false;      // Schlaf-Versionen: Augen zu
   function eye(cx, cy, r, lx, ly) {
+    if (SLEEP) { arcLine(cx, cy - r * 0.15, r * 0.75, 0.25, Math.PI - 0.25, INK, Math.max(0.35, r * 0.22)); return; }
     ell(cx, cy, r * 0.85, r, '#ffffff');
     ell(cx + (lx || 0) * r * 0.35, cy + (ly || 0) * r * 0.3, r * 0.48, r * 0.58, INK, false);
     ell(cx + (lx || 0) * r * 0.35 + r * 0.18, cy + (ly || 0) * r * 0.3 - r * 0.25, r * 0.17, r * 0.17, '#ffffff', false);
   }
-  function dot(cx, cy, r, c) { ell(cx, cy, r, r * 1.15, c || INK, false); ell(cx + r * 0.3, cy - r * 0.4, r * 0.32, r * 0.32, '#ffffff', false); }
+  function dot(cx, cy, r, c) { if (SLEEP) { arcLine(cx, cy - r * 0.3, r * 1.1, 0.3, Math.PI - 0.3, INK, 0.35); return; } ell(cx, cy, r, r * 1.15, c || INK, false); ell(cx + r * 0.3, cy - r * 0.4, r * 0.32, r * 0.32, '#ffffff', false); }
   function blush(cx, cy, r) { X.save(); X.globalAlpha = 0.6; ell(cx, cy, r, r * 0.6, 'p', false); X.restore(); }
   function clipEll(cx, cy, rx, ry, fn) { X.save(); X.beginPath(); X.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); X.clip(); fn(); X.restore(); }
   function leaf(cx, cy, len, ang, c) {
@@ -894,7 +896,8 @@ window.SPR = (function () {
       shine(4.6, 5.4, 1.4, 0.6, 0.35);
     }],
     tropfen: [8, 8, () => { X.beginPath(); X.moveTo(7.4, 4); X.quadraticCurveTo(3.4, 1, 1.4, 4); X.quadraticCurveTo(3.4, 7, 7.4, 4); X.closePath(); fillStroke(grad(4, 4, 3, '#8fdcff', '#ffffff', '#3a9be0')); }],
-    perlmuschel: [20, 20, perlmuschel], seestern: [20, 20, () => seestern(false)], seestern2: [20, 20, () => seestern(true)],
+    perlmuschel: [20, 20, perlmuschel],
+    schnappzz: [20, 20, () => { SLEEP = true; schnapp(false); SLEEP = false; }], sonnezz: [20, 20, () => { SLEEP = true; sonne(); SLEEP = false; }], kaktuszz: [20, 20, () => { SLEEP = true; kaktus(); SLEEP = false; }], seestern: [20, 20, () => seestern(false)], seestern2: [20, 20, () => seestern(true)],
     tintenfisch: [20, 20, tintenfisch], leuchtfisch: [20, 20, leuchtfisch],
     kugelfisch: [20, 20, () => kugelfisch(false)], kugelfisch2: [20, 20, () => kugelfisch(true)], krake: [32, 32, krake],
     perle: [12, 12, () => { ball(6, 6, 4.6, 4.6, '#ffffff', '#ffffff', '#c6cfee'); shine(4.6, 4.4, 1.4, 0.8, 0.9); ell(7.6, 8, 0.8, 0.6, '#ffe3ee', false); }],
