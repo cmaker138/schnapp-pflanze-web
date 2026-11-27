@@ -29,9 +29,11 @@
     atompilz: { name: 'Atompilz',     cost: 250, cd: 40, hp: 99, fuse: 1.6, info: 'Riesen-BUMM! Alle Tiere werden zu Schmetterlingen.' },
     mondblume: { name: 'Mondblume',   cost: 25,  cd: 5,  hp: 5,  info: 'Die Sonnenblume schläft nachts. Die Mondblume macht Taler im Dunkeln!' },
     frostblume: { name: 'Frost-Blume', cost: 125, cd: 8, hp: 6,  rate: 2.2, info: 'Spuckt Schneeflocken. Getroffene Tiere frieren kurz ein!' },
-    kokoskanone: { name: 'Kokos-Kanone', cost: 175, cd: 8, hp: 7, rate: 3.2, info: 'BUMM! Schießt dicke Kokosnüsse – die zählen dreifach!' }
+    kokoskanone: { name: 'Kokos-Kanone', cost: 175, cd: 8, hp: 7, rate: 3.2, info: 'BUMM! Schießt dicke Kokosnüsse – die zählen dreifach!' },
+    perlmuschel: { name: 'Perlmuschel', cost: 50, cd: 5, hp: 5, info: 'Macht glänzende Perlen-Taler. Tippe sie an!' },
+    seestern: { name: 'Seestern-Werfer', cost: 150, cd: 7, hp: 6, rate: 2, info: 'Wirft Seesterne, die durch alle Tiere der Bahn sausen!' }
   };
-  PLANTS.sonne.role = PLANTS.mondblume.role = 'sun';
+  PLANTS.sonne.role = PLANTS.mondblume.role = PLANTS.perlmuschel.role = 'sun';
   const ANIMALS = {
     schnecke:  { name: 'Schnecke Schnecki', hp: 3,  speed: 5.5, bite: 1,   info: 'Ganz langsam unterwegs.' },
     hase:      { name: 'Hase Hoppel',       hp: 4,  speed: 9,   bite: 1,   hop: true, info: 'Hüpft flink zu den Karotten.' },
@@ -56,6 +58,13 @@
   });
   const W3 = ['sonne', 'schnapp', 'frostblume', 'doppel', 'kaktus', 'mampfi', 'kirsche', 'atompilz'];
   const W4 = ['sonne', 'schnapp', 'kokoskanone', 'doppel', 'kaktus', 'blubber', 'kirsche', 'atompilz'];
+  Object.assign(ANIMALS, {
+    leuchtfisch: { name: 'Leuchtfisch Lumi', hp: 4, speed: 9, bite: 1, lane: true, swim: true, glow: true, info: 'Leuchtet in der Tiefsee und schwimmt im Zickzack!' },
+    tintenfisch: { name: 'Tintenfisch Tino', hp: 6, speed: 6, bite: 1, ink: true, swim: true, info: 'Spritzt Tinte – dann sieht eine Pflanze kurz nichts!' },
+    kugelfisch: { name: 'Kugelfisch Puffi', hp: 5, speed: 5, bite: 1, puff: true, swim: true, info: 'Beim ersten Treffer bläst er sich ganz dick auf!' },
+    krake: { name: 'Krake Klara', hp: 95, speed: 3, bite: 3.5, boss: true, power: 'grab', every: 8, swim: true, info: 'Die Königin der Tiefsee! Sie schnappt sich Pflanzen mit ihren Armen.' }
+  });
+  const W5 = ['perlmuschel', 'schnapp', 'seestern', 'doppel', 'kaktus', 'blubber', 'kirsche', 'atompilz'];
   const W2 = ['mondblume', 'schnapp', 'doppel', 'kaktus', 'blubber', 'mampfi', 'kirsche', 'atompilz'];
   const LEVELS = [
     { plants: ['sonne', 'schnapp'], intro: [{ plant: 'schnapp' }, { plant: 'sonne' }, { animal: 'schnecke' }], waves: { schnecke: 5 }, first: 18, gap: 12 },
@@ -100,7 +109,18 @@
     { plants: W4, intro: [], waves: { moewe: 5, krabbe: 4, ziege: 2 }, first: 15, gap: 7.8 },
     { plants: W4, intro: [], waves: { schildkroete: 4, krabbe: 4, moewe: 3 }, first: 16, gap: 7.5 },
     { plants: W4, intro: [], waves: { krabbe: 4, moewe: 4, schildkroete: 3, waschbaer: 3 }, first: 16, gap: 7 },
-    { plants: W4, intro: [{ animal: 'pirat' }], waves: { krabbe: 4, moewe: 3, schildkroete: 3, robbe: 2 }, first: 15, gap: 6.8, boss: 'pirat' }
+    { plants: W4, intro: [{ animal: 'pirat' }], waves: { krabbe: 4, moewe: 3, schildkroete: 3, robbe: 2 }, first: 15, gap: 6.8, boss: 'pirat' },
+    // Welt 5: Unterwasser
+    { plants: W5, intro: [{ plant: 'perlmuschel' }, { animal: 'leuchtfisch' }], waves: { krabbe: 3, leuchtfisch: 4 }, first: 16, gap: 9.5 },
+    { plants: W5, intro: [{ animal: 'tintenfisch' }], waves: { leuchtfisch: 3, tintenfisch: 3, krabbe: 3 }, first: 16, gap: 9 },
+    { plants: W5, intro: [{ plant: 'seestern' }], waves: { tintenfisch: 3, leuchtfisch: 3, schildkroete: 3 }, first: 16, gap: 8.8 },
+    { plants: W5, intro: [{ animal: 'kugelfisch' }], waves: { kugelfisch: 3, leuchtfisch: 3, krabbe: 2 }, first: 16, gap: 8.8 },
+    { plants: W5, intro: [], waves: { kugelfisch: 3, tintenfisch: 3, robbe: 3 }, first: 15, gap: 8.4 },
+    { plants: W5, intro: [], waves: { leuchtfisch: 5, kugelfisch: 3, schildkroete: 2 }, first: 15, gap: 8 },
+    { plants: W5, intro: [], waves: { tintenfisch: 4, kugelfisch: 3, krabbe: 3 }, first: 15, gap: 7.8 },
+    { plants: W5, intro: [], waves: { leuchtfisch: 4, tintenfisch: 4, kugelfisch: 3 }, first: 16, gap: 7.5 },
+    { plants: W5, intro: [], waves: { leuchtfisch: 4, tintenfisch: 3, kugelfisch: 3, schildkroete: 3, pinguin: 2 }, first: 16, gap: 7 },
+    { plants: W5, intro: [{ animal: 'krake' }], waves: { leuchtfisch: 4, tintenfisch: 3, kugelfisch: 3, krabbe: 3 }, first: 15, gap: 6.8, boss: 'krake' }
   ];
   const NL = LEVELS.length;
 
@@ -113,15 +133,18 @@
     eis: { sky: ['#8fcff7', '#dff3ff'], back: ['#8fcff7', '#eaf8ff'], grass: ['#f2faff', '#e0eff9', '#c8dcea', '#bdd3e3', '#c9e2f2'],
       hills: ['#ffffff', '#eaf5fc', '#dcecf6', '#cfe3f0'], map: 'rgba(214,234,247,0.6)', path: '#6aaedc', node: '#bfe6ff', orb: 'sun', sunRate: 1.15, ambient: 'snow', hud: 'pinguin' },
     strand: { sky: ['#5cc8ff', '#c8f0ff'], back: ['#5cc8ff', '#d8f6ff'], grass: ['#f6dea0', '#efd28e', '#3fb6e0', '#36a8d6', '#e2c27a'],
-      hills: ['#f3d998', '#ebcc84', '#e8cf8c', '#d9b86e'], map: 'rgba(246,222,160,0.55)', path: '#3fb6e0', node: '#ffd08a', orb: 'sun', sunRate: 1, sea: true, wave: true, hud: 'krabbe' }
+      hills: ['#f3d998', '#ebcc84', '#e8cf8c', '#d9b86e'], map: 'rgba(246,222,160,0.55)', path: '#3fb6e0', node: '#ffd08a', orb: 'sun', sunRate: 1, sea: true, wave: true, hud: 'krabbe' },
+    meer: { sky: ['#1f6aa8', '#0f4a82'], back: ['#2a86c4', '#0b3a6e'], grass: ['#4f8fb8', '#4785ae', '#21547f', '#1d4d76', '#3d7aa3'],
+      hills: ['#1f5f86', '#1a5378', '#174a6b', '#2e9a8a'], map: 'rgba(16,60,105,0.55)', path: '#9fe8ff', node: '#9fe8ff', water: true, coin: 'perle', sunRate: 1.3, ambient: 'bubbles', hud: 'leuchtfisch' }
   };
   const WORLDS = [
     { name: 'Sonnen-Garten', done: 'Garten gerettet!', theme: THEMES.garden },
     { name: 'Nacht-Garten', done: 'Nacht-Garten gerettet!', theme: THEMES.night },
     { name: 'Eiswelt', done: 'Eiswelt gerettet!', theme: THEMES.eis },
-    { name: 'Strandwelt', done: 'Strand gerettet!', theme: THEMES.strand }
+    { name: 'Strandwelt', done: 'Strand gerettet!', theme: THEMES.strand },
+    { name: 'Unterwasserwelt', done: 'Tiefsee gerettet!', theme: THEMES.meer }
   ];
-  const SOON = 'Unterwasserwelt';
+  const SOON = 'Lava-Welt';
   const worldOf = (n) => Math.floor(n / 10);
   LEVELS.forEach((L, i) => { L.world = worldOf(i); L.theme = WORLDS[L.world].theme; });
 
@@ -207,6 +230,9 @@
         case 'hop': this.tone(380, 0.22, 'sine', 0.12, 980); break;
         case 'freeze': [1568, 2093, 2637].forEach((f, i) => this.tone(f, 0.14, 'triangle', 0.05, f * 1.1, i * 0.05)); break;
         case 'plopp': this.tone(480, 0.1, 'square', 0.07, 900); break;
+        case 'ink': this.noise(0.25, 0.2, 0, 500); this.tone(220, 0.15, 'sine', 0.1, 120); break;
+        case 'puff': this.tone(260, 0.3, 'sine', 0.16, 720); break;
+        case 'grab': this.tone(180, 0.5, 'sawtooth', 0.05, 90); this.tone(500, 0.12, 'square', 0.05, 900, 0.45); break;
         case 'wave': this.noise(1.4, 0.22, 0, 700); this.noise(0.8, 0.12, 0.6, 2000); break;
         case 'cannon': this.noise(0.3, 0.3, 0, 600); this.tone(130, 0.22, 'sine', 0.25, 50); break;
         case 'splash': this.noise(0.4, 0.22, 0, 2600); this.tone(700, 0.25, 'sine', 0.08, 200); break;
@@ -282,7 +308,7 @@
       spawn: buildSpawns(L), si: 0, sel: null, cd: {}, endT: 0, result: null, paused: false,
       speedF: Math.max(0.75, 1 - 0.08 * fails), banner: 0, bannerText: '', cols: COLS,
       tut: (n === 0 && !save.stars[0]) ? 0 : -1, stars: 0, shake: {}, booms: [], quake: 0,
-      balls: [], wave: null, waveT: L.theme.wave ? 28 : 0
+      balls: [], grabs: [], wave: null, waveT: L.theme.wave ? 28 : 0
     };
     let changed = false;
     for (const t of L.plants) if (!save.seen.includes(t)) { save.seen.push(t); changed = true; }
@@ -349,7 +375,7 @@
     const d = PLANTS[type];
     G.sun -= d.cost;
     G.cd[type] = d.cd;
-    G.grid[r][c] = { type, row: r, col: c, hp: d.hp, t: type === 'sonne' || type === 'mondblume' ? 5 : (d.fuse || 0.4), t2: 0.6, anim: 0, flash: 0, state: 'idle', chew: 0, born: G.time };
+    G.grid[r][c] = { type, row: r, col: c, hp: d.hp, t: d.role === 'sun' ? 5 : (d.fuse || 0.4), t2: 0.6, anim: 0, flash: 0, state: 'idle', chew: 0, born: G.time };
     G.sel = null;
     Snd.play('plant');
     if (d.fuse) Snd.play('fuse');
@@ -408,13 +434,15 @@
   function updatePlant(p, dt) {
     p.anim = Math.max(0, p.anim - dt);
     p.flash = Math.max(0, p.flash - dt * 3);
-    if (p.frozenT > 0) { p.frozenT -= dt; return; }
+    if (p.inkT > 0) p.inkT -= dt;
+    if (p.frozenT > 0 || p.inkT > 0) { if (p.frozenT > 0) p.frozenT -= dt; return; }
     p.t -= dt;
     const x = cellX(p.col);
     switch (p.type) {
       case 'sonne':
       case 'mondblume':
-        if (p.t <= 0) { p.t = p.type === 'sonne' ? 11 : 13; dropSun(x, rowY(p.row)); p.anim = 0.4; }
+      case 'perlmuschel':
+        if (p.t <= 0) { p.t = p.type === 'mondblume' ? 13 : 11; dropSun(x, rowY(p.row)); p.anim = 0.4; }
         break;
       case 'schnapp':
         if (p.t <= 0 && enemyAhead(p.row, x)) {
@@ -428,6 +456,13 @@
           p.t = PLANTS.blubber.rate; p.anim = 0.3;
           G.shots.push({ kind: 'bubble', row: p.row, x: x + 12, vx: 105 });
           Snd.play('bubble');
+        }
+        break;
+      case 'seestern':
+        if (p.t <= 0 && enemyAhead(p.row, x)) {
+          p.t = PLANTS.seestern.rate; p.anim = 0.3;
+          G.shots.push({ kind: 'star', row: p.row, x: x + 12, vx: 160, pierce: true, hits: [] });
+          Snd.play('shoot');
         }
         break;
       case 'kokoskanone':
@@ -490,6 +525,10 @@
     a.hp -= (s.kind === 'coconut' ? 3 : 1) * (ANIMALS[a.type].armor ? 0.5 : 1); a.flash = 1;
     if (s.kind === 'snow') { a.frozenT = ANIMALS[a.type].boss ? 0.5 : 1.5; Snd.play('freeze'); }
     if (ANIMALS[a.type].roll && !a.rolled && a.hp > 0) { a.rolled = true; Snd.play('roll'); }
+    if (ANIMALS[a.type].puff && !a.puffed && a.hp > 0) {
+      a.puffed = true; a.hp += 4; Snd.play('puff');
+      G.fx.push({ kind: 'txt', text: 'Puff!', x: a.x, y: rowY(a.row) - 30, vx: 0, vy: -22, g: 0, life: 0.8, max: 0.8, color: '#ffd93b', size: 13 });
+    }
     if (s.kind === 'bubble') a.slowT = 4;
     Snd.play('hit');
     const col = s.kind === 'bubble' ? '#9fe8ff' : s.kind === 'snow' ? '#e8f8ff' : '#ee3b52';
@@ -521,6 +560,13 @@
     return null;
   }
   function bossPower(a, kind) {
+    if (kind === 'grab') {
+      const p = frontPlant(a);
+      if (!p) return;
+      Snd.play('grab');
+      G.grabs.push({ a, p, t: 0, dur: 1 });
+      return;
+    }
     if (kind === 'cannon') {
       const p = frontPlant(a);
       if (!p) return;
@@ -558,6 +604,15 @@
       if (a.pt <= 0) { a.pt = d.every || 8; bossPower(a, d.power); }
     }
     if (a.ly) a.ly += (0 - a.ly) * Math.min(1, dt * 6);
+    // Tintenfisch spritzt Tinte auf die vorderste Pflanze in Reichweite
+    if (d.ink && (a.state === 'walk' || a.state === 'eat')) {
+      a.it = (a.it === undefined ? rnd(1.5, 3) : a.it) - dt;
+      const p = a.it <= 0 ? frontPlant(a) : null;
+      if (p && a.x - cellX(p.col) < CELL * 3.2) {
+        a.it = 6; p.inkT = 3; Snd.play('ink');
+        for (let i = 0; i < 8; i++) { const t = i / 8; G.fx.push({ kind: 'px', x: a.x - 10 + (cellX(p.col) - a.x + 10) * t, y: rowY(a.row) - 4 + rnd(-4, 4), vx: rnd(-10, 10), vy: rnd(-10, 10), g: 0, life: 0.5 + t * 0.4, max: 0.9, color: '#2a2440', size: 4 }); }
+      } else if (a.it <= 0) a.it = 0.5;
+    }
     if (a.pushT > 0 && a.state === 'walk') { a.pushT -= dt; a.x = Math.min(a.x + CELL / 0.6 * dt, fieldR() + 10); a.y = 0; return; }
     if (a.slowT > 0) a.slowT -= dt;
     const slow = a.slowT > 0 ? 0.5 : 1;
@@ -576,6 +631,7 @@
         // Eichhörnchen springt über eine Pflanze
         if (a.jt > 0) { a.jt -= dt; a.x -= CELL * 1.5 / 0.7 * dt; a.y = -Math.sin(Math.max(0, a.jt) / 0.7 * Math.PI) * 30; if (a.x <= FX + 4) steal(a); break; }
         if (d.hop) a.y = -Math.abs(Math.sin(a.t * 7)) * 5;
+        if (d.swim) a.y = -3 + Math.sin(a.t * 4) * 2.5;
         // Möwe fliegt über die ersten Pflanzen
         if (d.fly && !a.landed) {
           a.y = -24 + Math.sin(a.t * 6) * 3;
@@ -672,7 +728,10 @@
       for (const a of G.animals) {
         if (a.row !== s.row || !targetable(a)) continue;
         const hw = ANIMALS[a.type].boss ? 22 : 12;
-        if (s.x >= a.x - hw && s.x <= a.x + hw) { hitAnimal(a, s); s.dead = true; break; }
+        if (s.x >= a.x - hw && s.x <= a.x + hw) {
+          if (s.pierce) { if (s.hits.includes(a)) continue; s.hits.push(a); hitAnimal(a, s); continue; }
+          hitAnimal(a, s); s.dead = true; break;
+        }
       }
       if (s.x > W + 20 || s.x < -20) s.dead = true;
     }
@@ -703,6 +762,14 @@
       }
     }
     G.balls = G.balls.filter((b) => !b.dead);
+    for (const g of G.grabs) {
+      g.t += dt;
+      if (g.t >= 0.5 && !g.done) {
+        g.done = true;
+        if (!g.p.dead) { G.fx.push({ kind: 'txt', text: 'Schwupp!', x: cellX(g.p.col), y: rowY(g.p.row) - 24, vx: 0, vy: -22, g: 0, life: 0.9, max: 0.9, color: '#ffb3c6', size: 13 }); killPlant(g.p); }
+      }
+    }
+    G.grabs = G.grabs.filter((g) => g.t < g.dur);
     for (const b of G.booms) b.t += dt;
     G.booms = G.booms.filter((b) => b.t < b.dur);
     if (G.quake > 0) G.quake = Math.max(0, G.quake - dt);
@@ -913,6 +980,15 @@
       spr('mond', W * 0.82, TOP / 2, 1.5, { center: true });
       return;
     }
+    if (th.water) {
+      ctx.strokeStyle = 'rgba(190,240,255,0.5)'; ctx.lineWidth = 2;
+      for (let k = 0; k < 2; k++) {
+        ctx.beginPath();
+        for (let x = 0; x <= W; x += 8) { const y = 6 + k * 9 + Math.sin(x * 0.05 + T * 2 + k) * 2; x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+        ctx.stroke();
+      }
+      return;
+    }
     ctx.fillStyle = 'rgba(255,255,255,0.8)';
     for (let i = 0; i < 4; i++) {
       const x = ((i * 170 + T * 6) % (W + 80)) - 40;
@@ -966,6 +1042,11 @@
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     const sx = onMap ? W - 100 : W - 40, ss = onMap ? 2 : 3;
     if (th.stars) { drawStars(H * 0.6, 40); spr('mond', sx, onMap ? 34 : 46, ss, { center: true }); }
+    else if (th.water) {
+      // Lichtstrahlen von der Wasseroberfläche
+      ctx.fillStyle = 'rgba(200,240,255,0.08)';
+      for (let i = 0; i < 5; i++) { const x = W * (0.1 + i * 0.22) + Math.sin(T * 0.4 + i) * 10; ctx.beginPath(); ctx.moveTo(x - 14, 0); ctx.lineTo(x + 14, 0); ctx.lineTo(x + 50, H * 0.75); ctx.lineTo(x - 10, H * 0.75); ctx.closePath(); ctx.fill(); }
+    }
     else {
       spr('sun', sx, onMap ? 44 : 50, ss);
       ctx.fillStyle = 'rgba(255,255,255,0.85)';
@@ -984,11 +1065,29 @@
     ctx.fillStyle = hl[1]; ctx.beginPath(); ctx.ellipse(W * 0.8, H * 0.75, W * 0.4, H * 0.22, 0, Math.PI, 0); ctx.fill();
     ctx.fillStyle = hl[2]; ctx.fillRect(0, H * 0.72, W, H * 0.28);
     drawAmbient(th, 0, onMap ? H * 0.1 : H * 0.45, onMap ? H * 0.85 : H * 0.5, 9);
+    if (th.water) {
+      // Seegras
+      for (let i = 0; i < 8; i++) {
+        const x = (i * 71 + 20) % W, h = 26 + (i % 3) * 12;
+        ctx.strokeStyle = i % 2 ? '#2e9a6a' : '#3fb07a'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(x, H);
+        for (let k = 1; k <= 4; k++) ctx.lineTo(x + Math.sin(T * 1.5 + i + k) * 4, H * 0.72 + 10 - h * k / 4 + 20);
+        ctx.stroke();
+      }
+    }
     ctx.fillStyle = hl[3];
     for (let x = 0; x < W; x += 16) ctx.fillRect(x + ((x / 16) % 2) * 6, H * 0.72 + 6 + ((x / 16) % 3) * 10, 3, 5);
   }
   function drawAmbient(th, x0, y0, h, n) {
     if (th.ambient === 'fireflies') drawFireflies(x0, y0, h, n);
+    else if (th.ambient === 'bubbles') {
+      ctx.strokeStyle = 'rgba(210,245,255,0.7)'; ctx.lineWidth = 1.2;
+      for (let i = 0; i < n * 2; i++) {
+        const x = x0 + ((i * 67.3) % (W - x0)) + Math.sin(T * 2 + i) * 4;
+        const y = y0 + h - ((T * (16 + (i % 4) * 5) + i * 37.1) % h);
+        ctx.beginPath(); ctx.arc(x, y, 1.6 + (i % 3), 0, Math.PI * 2); ctx.stroke();
+      }
+    }
     else if (th.ambient === 'snow') {
       ctx.fillStyle = 'rgba(255,255,255,0.9)';
       const m = n * 4;
@@ -1022,6 +1121,7 @@
     if (p.type === 'schnapp' && p.anim > 0) name = 'schnapp2';
     if (p.type === 'doppel' && p.anim > 0) name = 'doppel2';
     if (p.type === 'kokoskanone' && p.anim > 0) { name = 'kokoskanone2'; o.sx = 0.92; }
+    if (p.type === 'seestern' && p.anim > 0) name = 'seestern2';
     if (p.type === 'kirsche' || p.type === 'atompilz') {
       const f = 1 - Math.max(0, p.t) / PLANTS[p.type].fuse;
       o.sx = o.sy = 1 + f * (p.type === 'atompilz' ? 0.35 : 0.25) + Math.sin(T * 25) * 0.04 * f;
@@ -1032,10 +1132,16 @@
       if (p.state === 'chew') { name = 'mampfi2'; o.sy = 1 + Math.sin(T * 10) * 0.06; o.sx = 1 - Math.sin(T * 10) * 0.04; }
       if (p.anim > 0) o.sx = 1.15;
     }
-    if ((p.type === 'sonne' || p.type === 'mondblume') && (p.t < 1 || p.anim > 0)) { o.sx = o.sy = 1 + Math.abs(Math.sin(T * 12)) * 0.08; }
+    if (PLANTS[p.type].role === 'sun' && (p.t < 1 || p.anim > 0)) { o.sx = o.sy = 1 + Math.abs(Math.sin(T * 12)) * 0.08; }
     ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.beginPath(); ctx.ellipse(x, yb - 1, 13, 3.5, 0, 0, Math.PI * 2); ctx.fill();
     spr(name, x, yb, 2, o);
     if (p.frozenT > 0) spr('eisblock', x, yb + 2, 2.05, { alpha: Math.min(1, p.frozenT * 2) });
+    if (p.inkT > 0) {
+      ctx.globalAlpha = Math.min(0.85, p.inkT * 1.5); ctx.fillStyle = '#2a2440';
+      [[-6, -26, 7], [5, -30, 6], [2, -18, 8], [-8, -14, 5], [9, -16, 5]].forEach(([dx, dy, r]) => { ctx.beginPath(); ctx.arc(x + dx, yb + dy, r, 0, Math.PI * 2); ctx.fill(); });
+      ctx.globalAlpha = 1;
+      txt('?', x + 10, yb - 40, 12, '#fff');
+    }
     if (p.type === 'mampfi' && p.state === 'chew' && Math.floor(T * 2) % 2 === 0) txt('mampf', x + 4, yb - 42, 9, '#fff');
   }
 
@@ -1060,6 +1166,13 @@
     if (d.shield && !a.shield) name = 'robbe2';
     if (d.fly) { name = a.landed || a.state !== 'walk' ? 'moewe2' : 'moewe'; if (name === 'moewe') o.rot = 0; }
     if (a.pushT > 0 && a.state === 'walk') o.rot = 0.3;
+    if (d.puff && a.puffed) name = 'kugelfisch2';
+    if (d.swim && a.state === 'walk') o.rot = Math.sin(a.t * 4) * 0.08;
+    if (d.glow && a.state !== 'gulp') {
+      const gx = a.x, gy = yb - 16, g = ctx.createRadialGradient(gx, gy, 2, gx, gy, 30);
+      g.addColorStop(0, 'rgba(180,255,240,0.45)'); g.addColorStop(1, 'rgba(180,255,240,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(gx, gy, 30, 0, Math.PI * 2); ctx.fill();
+    }
     if (a.frozenT > 0) o.rot = 0;
     if (a.jt > 0 && a.state === 'walk') o.rot = -0.35;
     if (a.bt > 0 && a.state === 'walk') o.rot = 0.25;
@@ -1084,6 +1197,7 @@
       if (s.kind === 'berry') spr('berry', s.x, y, 2, { center: true });
       else if (s.kind === 'snow') spr('schneeflocke', s.x, y, 1.7, { center: true, rot: T * 5 });
       else if (s.kind === 'coconut') spr('kokosnuss', s.x, y, 2.3, { center: true, rot: T * 8 });
+      else if (s.kind === 'star') spr('seesternwurf', s.x, y, 2, { center: true, rot: T * 10 });
       else spr('bubble', s.x, y + Math.sin(T * 8 + s.x) * 2, 1.6, { center: true });
     }
   }
@@ -1091,13 +1205,13 @@
     for (const s of G.suns) {
       const blink = s.state === 'rest' && s.life < 3 && Math.floor(T * 6) % 2 === 0;
       if (blink) continue;
-      spr('sun', s.x, s.y, 1.7, { center: true, rot: T * 0.8 });
+      if (G.L.theme.coin) spr(G.L.theme.coin, s.x, s.y, 2.6, { center: true }); else spr('sun', s.x, s.y, 1.7, { center: true, rot: T * 0.8 });
     }
   }
 
   function drawHud() {
     rrect(4, 4, 78, 26, 13, '#fff6cf', '#1d1a2f', 2);
-    spr('sun', 18, 17, 1.25, { center: true });
+    if (G.L.theme.coin) spr(G.L.theme.coin, 18, 17, 1.9, { center: true }); else spr('sun', 18, 17, 1.25, { center: true });
     txt(String(G.sun), 56, 17.5, 15, '#7a4a00', 'center', null);
     // Fortschritt
     const bw = Math.min(140, W * 0.28), bx = W / 2 - bw / 2;
@@ -1127,7 +1241,7 @@
       if (isPlant) {
         const d = PLANTS[t];
         spr(t, cx + cw / 2, cy + 31, 1.45 * Math.max(0.85, k));
-        spr('sun', cx + 9 * k, cy + 37, 0.6 * k, { center: true });
+        if (G.L.theme.coin) spr(G.L.theme.coin, cx + 9 * k, cy + 37, 0.95 * k, { center: true }); else spr('sun', cx + 9 * k, cy + 37, 0.6 * k, { center: true });
         txt(String(d.cost), cx + cw / 2 + 5 * k, cy + 37, 10 * Math.max(0.85, k), '#5a3a00', 'center', null);
         const cd = G.cd[t] > 0 ? G.cd[t] / d.cd : 0;
         if (G.sun < d.cost) rrect(cx + 1, cy + 1, cw - 2, 41, 5, 'rgba(40,30,20,0.45)');
@@ -1233,6 +1347,17 @@
       spr('kanonenkugel', b.x0 + (b.x1 - b.x0) * f, b.y0 + (b.y1 - b.y0) * f - Math.sin(Math.PI * f) * 60, 2.4, { center: true });
     }
     if (G.wave) drawWave(G.wave.t);
+    for (const g of G.grabs) {
+      // Krakenarm: streckt sich zur Pflanze und zieht sie weg
+      const f = g.t < 0.5 ? g.t / 0.5 : 1 - (g.t - 0.5) / 0.5;
+      const x0 = g.a.x - 22, y0 = rowY(g.a.row) + 6, x1 = x0 + (cellX(g.p.col) - x0) * f, y1 = rowY(g.p.row) + 4;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#1d1a2f'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo((x0 + x1) / 2, y0 - 26, x1, y1); ctx.stroke();
+      ctx.strokeStyle = '#e8628a'; ctx.lineWidth = 6; ctx.stroke();
+      ctx.fillStyle = '#ffd0dc';
+      for (let k = 1; k < 5; k++) { const t = k / 5, mx = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * (x0 + x1) / 2 + t * t * x1, my = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * (y0 - 26) + t * t * y1; ctx.beginPath(); ctx.arc(mx, my + 2, 1.4, 0, Math.PI * 2); ctx.fill(); }
+      if (g.done && g.p.dead) spr(g.p.type, x1, y1 + 14, 1.3, { rot: -0.5 });
+    }
     drawBooms();
     drawFx(G.fx);
     ctx.restore();
@@ -1496,6 +1621,7 @@
       if (!cnt(r, 'blubber') && tryP('blubber', r, 2)) return;
       if (!cnt(r, 'frostblume') && tryP('frostblume', r, 2)) return;
       if (!cnt(r, 'kokoskanone') && tryP('kokoskanone', r, 2)) return;
+      if (!cnt(r, 'seestern') && tryP('seestern', r, 2)) return;
       if (!cnt(r, 'mampfi') && tryP('mampfi', r, 3)) return;
       if (!cnt(r, 'kaktus') && G.animals.some((a) => a.row === r && active(a) && ANIMALS[a.type].hp >= 8) && tryP('kaktus', r, 5)) return;
     }
