@@ -26,7 +26,8 @@
     mampfi:  { name: 'Mampfi',        cost: 150, cd: 14, hp: 8,  info: 'Schnappt ein Tier und spuckt es über den Zaun!' },
     kirsche: { name: 'Kirschbombe',   cost: 150, cd: 25, hp: 99, fuse: 1.1, info: 'BUMM! Alle Tiere in der Nähe erschrecken sich und rennen weg.' },
     doppel:  { name: 'Doppel-Schnapp', cost: 150, cd: 6, hp: 6,  rate: 1.4, info: 'Zwei Köpfe! Spuckt nach vorne und nach hinten.' },
-    atompilz: { name: 'Atompilz',     cost: 250, cd: 40, hp: 99, fuse: 1.6, info: 'Riesen-BUMM! Alle Tiere werden zu Schmetterlingen.' }
+    atompilz: { name: 'Atompilz',     cost: 250, cd: 40, hp: 99, fuse: 1.6, info: 'Riesen-BUMM! Alle Tiere werden zu Schmetterlingen.' },
+    mondblume: { name: 'Mondblume',   cost: 25,  cd: 5,  hp: 5,  info: 'Die Sonnenblume schläft nachts. Die Mondblume macht Taler im Dunkeln!' }
   };
   const ANIMALS = {
     schnecke:  { name: 'Schnecke Schnecki', hp: 3,  speed: 5.5, bite: 1,   info: 'Ganz langsam unterwegs.' },
@@ -34,8 +35,13 @@
     raupe:     { name: 'Raupe Rosi',        hp: 5,  speed: 6,   bite: 1,   info: 'Wird zum Schmetterling!' },
     maulwurf:  { name: 'Maulwurf Buddel',   hp: 5,  speed: 8,   bite: 1,   dig: true, info: 'Buddelt unter der Erde – plötzlich ist er da!' },
     waschbaer: { name: 'Waschbär Wuschel',  hp: 9,  speed: 8,   bite: 1.5, info: 'Frech und cool. Braucht viele Beeren.' },
-    dachs:     { name: 'Der Dicke Dachs',   hp: 50, speed: 3.2, bite: 3,   boss: true, info: 'Der Chef der Gemüse-Diebe!' }
+    dachs:     { name: 'Der Dicke Dachs',   hp: 50, speed: 3.2, bite: 3,   boss: true, info: 'Der Chef der Gemüse-Diebe!' },
+    igel:      { name: 'Igel Ingo',         hp: 7,  speed: 6,   bite: 1,   roll: true, info: 'Rollt sich ein und kugelt schnell weiter!' },
+    eichhoernchen: { name: 'Eichhörnchen Flitz', hp: 5, speed: 10, bite: 1, jump: true, info: 'Springt einmal über eine Pflanze!' },
+    ziege:     { name: 'Ziegenbock Zacharias', hp: 10, speed: 6, bite: 1.2, ram: true, info: 'Rammt die erste Pflanze mit seinen Hörnern. RUMMS!' },
+    baer:      { name: 'Brummbär Bruno',    hp: 70, speed: 3,   bite: 3.5, boss: true, info: 'Der Chef im Nacht-Garten. Er will Honig und Karotten!' }
   };
+  const W2 = ['mondblume', 'schnapp', 'doppel', 'kaktus', 'blubber', 'mampfi', 'kirsche', 'atompilz'];
   const LEVELS = [
     { plants: ['sonne', 'schnapp'], intro: [{ plant: 'schnapp' }, { plant: 'sonne' }, { animal: 'schnecke' }], waves: { schnecke: 5 }, first: 18, gap: 12 },
     { plants: ['sonne', 'schnapp', 'kaktus', 'kirsche'], intro: [{ animal: 'hase' }, { plant: 'kaktus' }, { plant: 'kirsche' }], waves: { schnecke: 3, hase: 3 }, first: 16, gap: 10.5 },
@@ -46,8 +52,20 @@
     { plants: ['sonne', 'schnapp', 'doppel', 'kaktus', 'blubber', 'mampfi', 'kirsche', 'atompilz'], intro: [{ animal: 'waschbaer' }], waves: { schnecke: 2, hase: 4, raupe: 3, waschbaer: 3 }, first: 15, gap: 7 },
     { plants: ['sonne', 'schnapp', 'doppel', 'kaktus', 'blubber', 'mampfi', 'kirsche', 'atompilz'], intro: [], waves: { hase: 5, raupe: 3, maulwurf: 4, waschbaer: 4 }, first: 16, gap: 7.5 },
     { plants: ['sonne', 'schnapp', 'doppel', 'kaktus', 'blubber', 'mampfi', 'kirsche', 'atompilz'], intro: [], waves: { schnecke: 3, hase: 5, raupe: 4, maulwurf: 4, waschbaer: 4 }, first: 16, gap: 7 },
-    { plants: ['sonne', 'schnapp', 'doppel', 'kaktus', 'blubber', 'mampfi', 'kirsche', 'atompilz'], intro: [{ animal: 'dachs' }], waves: { hase: 5, raupe: 3, maulwurf: 3, waschbaer: 4 }, first: 15, gap: 6.5, boss: true }
+    { plants: ['sonne', 'schnapp', 'doppel', 'kaktus', 'blubber', 'mampfi', 'kirsche', 'atompilz'], intro: [{ animal: 'dachs' }], waves: { hase: 5, raupe: 3, maulwurf: 3, waschbaer: 4 }, first: 15, gap: 6.5, boss: 'dachs' },
+    // Welt 2: Nacht-Garten
+    { night: true, plants: W2, intro: [{ plant: 'mondblume' }, { animal: 'igel' }], waves: { schnecke: 3, hase: 3, igel: 3 }, first: 16, gap: 9.5 },
+    { night: true, plants: W2, intro: [{ animal: 'eichhoernchen' }], waves: { hase: 3, igel: 3, eichhoernchen: 3 }, first: 16, gap: 9 },
+    { night: true, plants: W2, intro: [], waves: { raupe: 3, igel: 3, eichhoernchen: 4, maulwurf: 2 }, first: 15, gap: 8.5 },
+    { night: true, plants: W2, intro: [{ animal: 'ziege' }], waves: { hase: 3, eichhoernchen: 3, ziege: 3 }, first: 15, gap: 8.5 },
+    { night: true, plants: W2, intro: [], waves: { igel: 4, maulwurf: 3, ziege: 3, raupe: 2 }, first: 16, gap: 8.6 },
+    { night: true, plants: W2, intro: [], waves: { waschbaer: 3, eichhoernchen: 4, igel: 4 }, first: 15, gap: 8 },
+    { night: true, plants: W2, intro: [], waves: { ziege: 4, maulwurf: 4, hase: 4 }, first: 15, gap: 7.5 },
+    { night: true, plants: W2, intro: [], waves: { igel: 4, eichhoernchen: 4, ziege: 3, waschbaer: 3 }, first: 16, gap: 7 },
+    { night: true, plants: W2, intro: [], waves: { hase: 4, igel: 4, eichhoernchen: 4, ziege: 4, waschbaer: 3 }, first: 16, gap: 6.8 },
+    { night: true, plants: W2, intro: [{ animal: 'baer' }], waves: { igel: 4, eichhoernchen: 4, ziege: 3, waschbaer: 3 }, first: 15, gap: 6.5, boss: 'baer' }
   ];
+  const NL = LEVELS.length;
 
   // ---------- Speicherstand (nur lokal auf dem Gerät) ----------
   const SAVE_KEY = 'schnapp-pflanze-v1';
@@ -56,6 +74,9 @@
     try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && Array.isArray(s.stars)) { save = Object.assign(save, s); if (!Array.isArray(s.seen)) save.seen = ['sonne', 'schnapp', 'kaktus', 'blubber', 'mampfi']; } } catch (e) { /* privat-Modus */ }
   }
   if (!Array.isArray(save.seen)) save.seen = [];
+  function padSave() { save.stars = Array.from({ length: NL }, (_, i) => save.stars[i] || 0); save.fails = Array.from({ length: NL }, (_, i) => save.fails[i] || 0); }
+  padSave();
+  let mapWorld = save.max > 10 ? 1 : 0;
   function store() { if (TEST || SHOT) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* egal */ } }
 
   // ---------- Sound (alles im Code erzeugt) ----------
@@ -125,6 +146,9 @@
           this.noise(1.4, 0.5, 0, 500); this.tone(120, 1.2, 'sine', 0.4, 30);
           [784, 988, 1175, 1568, 1976].forEach((f, i) => this.tone(f, 0.25, 'triangle', 0.08, null, 0.5 + i * 0.09));
           break;
+        case 'hop': this.tone(380, 0.22, 'sine', 0.12, 980); break;
+        case 'ram': this.noise(0.25, 0.3, 0, 900); this.tone(150, 0.2, 'square', 0.12, 70); break;
+        case 'roll': this.tone(600, 0.25, 'triangle', 0.09, 250); break;
         case 'flee': [700, 1100].forEach((f, i) => this.tone(f, 0.12, 'square', 0.05, f * 1.4, 0.15 + i * 0.1)); break;
       }
     },
@@ -179,7 +203,7 @@
       out.push({ type: list[i], t: time, row, big: i === bigFrom && n > 4 });
       time += i >= bigFrom - 1 ? L.gap * 0.4 : L.gap * rnd(0.8, 1.2);
     }
-    if (L.boss) out.push({ type: 'dachs', t: time + 6, row: Math.floor(LANES / 2), boss: true });
+    if (L.boss) out.push({ type: L.boss, t: time + 6, row: Math.floor(LANES / 2), boss: true });
     return out;
   }
 
@@ -208,7 +232,7 @@
     if (win) {
       save.stars[G.level] = Math.max(save.stars[G.level] || 0, G.stars);
       save.fails[G.level] = 0;
-      save.max = Math.max(save.max, Math.min(10, G.level + 2));
+      save.max = Math.max(save.max, Math.min(NL, G.level + 2));
       Snd.play('win');
       confetti(G.fx, 60);
     } else {
@@ -221,7 +245,7 @@
   }
 
   function openLevel(n) {
-    introLevel = n;
+    introLevel = n; mapWorld = n >= 10 ? 1 : 0;
     introList = save.stars[n] ? [] : LEVELS[n].intro.slice();
     for (const t of LEVELS[n].plants) if (!save.seen.includes(t) && !introList.some((i) => i.plant === t)) introList.push({ plant: t });
     introIdx = 0;
@@ -258,7 +282,7 @@
     const d = PLANTS[type];
     G.sun -= d.cost;
     G.cd[type] = d.cd;
-    G.grid[r][c] = { type, row: r, col: c, hp: d.hp, t: type === 'sonne' ? 5 : (d.fuse || 0.4), t2: 0.6, anim: 0, flash: 0, state: 'idle', chew: 0, born: G.time };
+    G.grid[r][c] = { type, row: r, col: c, hp: d.hp, t: type === 'sonne' || type === 'mondblume' ? 5 : (d.fuse || 0.4), t2: 0.6, anim: 0, flash: 0, state: 'idle', chew: 0, born: G.time };
     G.sel = null;
     Snd.play('plant');
     if (d.fuse) Snd.play('fuse');
@@ -321,7 +345,8 @@
     const x = cellX(p.col);
     switch (p.type) {
       case 'sonne':
-        if (p.t <= 0) { p.t = 11; dropSun(x, rowY(p.row)); p.anim = 0.4; }
+      case 'mondblume':
+        if (p.t <= 0) { p.t = p.type === 'sonne' ? 11 : 13; dropSun(x, rowY(p.row)); p.anim = 0.4; }
         break;
       case 'schnapp':
         if (p.t <= 0 && enemyAhead(p.row, x)) {
@@ -375,6 +400,7 @@
 
   function hitAnimal(a, s) {
     a.hp -= 1; a.flash = 1;
+    if (ANIMALS[a.type].roll && !a.rolled && a.hp > 0) { a.rolled = true; Snd.play('roll'); }
     if (s.kind === 'bubble') a.slowT = 4;
     Snd.play('hit');
     const col = s.kind === 'bubble' ? '#9fe8ff' : '#ee3b52';
@@ -423,10 +449,24 @@
         }
         break;
       case 'walk': {
+        // Ziegenbock prallt nach dem Rammen zurück
+        if (a.bt > 0) { a.bt -= dt; a.x += 45 * dt; a.y = -Math.sin(Math.max(0, a.bt) / 0.4 * Math.PI) * 7; break; }
+        // Eichhörnchen springt über eine Pflanze
+        if (a.jt > 0) { a.jt -= dt; a.x -= CELL * 1.5 / 0.7 * dt; a.y = -Math.sin(Math.max(0, a.jt) / 0.7 * Math.PI) * 30; if (a.x <= FX + 4) steal(a); break; }
         if (d.hop) a.y = -Math.abs(Math.sin(a.t * 7)) * 5;
         const p = plantAt(a);
-        if (p) { a.state = 'eat'; a.target = p; a.y = 0; break; }
-        a.x -= d.speed * G.speedF * slow * dt;
+        if (p) {
+          if (d.jump && !a.jumped) { a.jumped = true; a.jt = 0.7; Snd.play('hop'); break; }
+          if (d.ram && !a.rammed) {
+            a.rammed = true; a.bt = 0.4; p.hp -= 5; p.flash = 1;
+            G.quake = Math.max(G.quake, 0.2); Snd.play('ram');
+            G.fx.push({ kind: 'txt', text: 'RUMMS!', x: a.x - 12, y: rowY(a.row) - 20, vx: 0, vy: -20, g: 0, life: 0.9, max: 0.9, color: '#ffd93b', size: 13 });
+            if (p.hp <= 0) killPlant(p);
+            break;
+          }
+          a.state = 'eat'; a.target = p; a.y = 0; break;
+        }
+        a.x -= d.speed * G.speedF * slow * (a.rolled ? 2.2 : 1) * dt;
         if (a.x <= FX + 4) steal(a);
         break;
       }
@@ -482,10 +522,10 @@
       const s = G.spawn[G.si++];
       spawnAnimal(s);
       if (s.big) { G.banner = 2.6; G.bannerText = 'Achtung, viele Tiere!'; Snd.play('alarm'); }
-      if (s.boss) { G.banner = 3; G.bannerText = 'Der Dicke Dachs kommt!'; Snd.play('alarm'); }
+      if (s.boss) { G.banner = 3; G.bannerText = ANIMALS[s.type].name + ' kommt!'; Snd.play('alarm'); }
     }
     G.skyT -= dt;
-    if (G.skyT <= 0) { G.skyT = rnd(8, 11) * (LANES > 3 ? 0.65 : 1); skySun(); }
+    if (G.skyT <= 0) { G.skyT = rnd(8, 11) * (LANES > 3 ? 0.65 : 1) * (G.L.night ? 1.6 : 1); skySun(); }
     for (const k in G.cd) if (G.cd[k] > 0) G.cd[k] -= dt;
     for (let r = 0; r < LANES; r++) for (let c = 0; c < 10; c++) { const p = G.grid[r][c]; if (p) updatePlant(p, dt); }
     for (const s of G.shots) {
@@ -636,6 +676,7 @@
     ctx.beginPath();
     switch (name) {
       case 'play': ctx.moveTo(-s * 0.55, -s * 0.8); ctx.lineTo(s * 0.85, 0); ctx.lineTo(-s * 0.55, s * 0.8); ctx.closePath(); ctx.fill(); break;
+      case 'back': ctx.moveTo(s * 0.55, -s * 0.8); ctx.lineTo(-s * 0.85, 0); ctx.lineTo(s * 0.55, s * 0.8); ctx.closePath(); ctx.fill(); break;
       case 'pause': ctx.fillRect(-s * 0.6, -s * 0.7, s * 0.4, s * 1.4); ctx.fillRect(s * 0.2, -s * 0.7, s * 0.4, s * 1.4); break;
       case 'retry':
         ctx.arc(0, 0, s * 0.7, -Math.PI * 0.3, Math.PI * 1.45); ctx.stroke();
@@ -674,8 +715,23 @@
   }
 
   // ---------- Zeichnen: Hintergründe ----------
-  function drawSkyBar() {
+  function drawStars(h, n) {
+    for (let i = 0; i < n; i++) {
+      const x = (i * 97.3) % W, y = 4 + (i * 53.7) % (h - 6), tw = 0.5 + 0.5 * Math.sin(T * 2 + i * 1.7);
+      ctx.fillStyle = 'rgba(255,250,210,' + (0.35 + tw * 0.6) + ')';
+      ctx.fillRect(x - 1, y - 1, 2, 2);
+      if (i % 5 === 0) { ctx.fillRect(x - 3, y - 0.5, 6, 1); ctx.fillRect(x - 0.5, y - 3, 1, 6); }
+    }
+  }
+  function drawSkyBar(night) {
     const g = ctx.createLinearGradient(0, 0, 0, TOP);
+    if (night) {
+      g.addColorStop(0, '#141a40'); g.addColorStop(1, '#2c3a78');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, TOP);
+      drawStars(TOP, 18);
+      spr('mond', W * 0.82, TOP / 2, 1.5, { center: true });
+      return;
+    }
     g.addColorStop(0, '#7fd0ff'); g.addColorStop(1, '#bfe9ff');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, TOP);
     ctx.fillStyle = 'rgba(255,255,255,0.8)';
@@ -684,15 +740,16 @@
       ctx.beginPath(); ctx.ellipse(x, 10 + (i % 2) * 8, 18, 6, 0, 0, Math.PI * 2); ctx.ellipse(x + 12, 7 + (i % 2) * 8, 12, 6, 0, 0, Math.PI * 2); ctx.fill();
     }
   }
-  function drawField(lives) {
-    drawSkyBar();
+  function drawField(lives, night) {
+    drawSkyBar(night);
     const nc = cols();
+    const gc = night ? ['#4a9a5c', '#418d53', '#2f6f45', '#2a6640', '#2f6f45'] : ['#7fd65a', '#72c94f', '#5fb045', '#57a63f', '#5fb045'];
     for (let r = 0; r < LANES; r++) {
       for (let c = 0; FX + c * CELL < W; c++) {
         const inside = c < nc;
-        ctx.fillStyle = inside ? ((r + c) % 2 ? '#7fd65a' : '#72c94f') : ((r + c) % 2 ? '#5fb045' : '#57a63f');
+        ctx.fillStyle = inside ? ((r + c) % 2 ? gc[0] : gc[1]) : ((r + c) % 2 ? gc[2] : gc[3]);
         ctx.fillRect(FX + c * CELL, TOP + r * CELL, CELL, CELL);
-        if (inside && (r * 7 + c * 3) % 5 === 0) { ctx.fillStyle = '#5fb045'; ctx.fillRect(FX + c * CELL + 10, TOP + r * CELL + 26, 2, 4); ctx.fillRect(FX + c * CELL + 13, TOP + r * CELL + 24, 2, 6); }
+        if (inside && (r * 7 + c * 3) % 5 === 0) { ctx.fillStyle = gc[4]; ctx.fillRect(FX + c * CELL + 10, TOP + r * CELL + 26, 2, 4); ctx.fillRect(FX + c * CELL + 13, TOP + r * CELL + 24, 2, 6); }
       }
     }
     // Gemüsebeet
@@ -723,21 +780,38 @@
     for (let y = y0 + 12; y < H; y += 13) ctx.fillRect(0, y, W, 2);
     ctx.fillStyle = '#7a4d24'; ctx.fillRect(0, y0, W, 3);
   }
-  function drawBackdrop() {
+  function drawBackdrop(night, onMap) {
     const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#7fd0ff'); g.addColorStop(0.6, '#d3f1ff');
+    if (night) { g.addColorStop(0, '#141a40'); g.addColorStop(0.6, '#3b4c8f'); } else { g.addColorStop(0, '#7fd0ff'); g.addColorStop(0.6, '#d3f1ff'); }
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    spr('sun', W - 40, 50, 3);
-    ctx.fillStyle = 'rgba(255,255,255,0.85)';
-    for (let i = 0; i < 5; i++) {
-      const x = ((i * 150 + T * 8) % (W + 100)) - 50, y = 20 + (i % 3) * 18;
-      ctx.beginPath(); ctx.ellipse(x, y, 24, 8, 0, 0, Math.PI * 2); ctx.ellipse(x + 16, y - 4, 16, 8, 0, 0, Math.PI * 2); ctx.fill();
+    const sx = onMap ? W - 100 : W - 40, ss = onMap ? 2 : 3;
+    if (night) { drawStars(H * 0.6, 40); spr('mond', sx, onMap ? 34 : 46, ss, { center: true }); }
+    else {
+      spr('sun', sx, onMap ? 44 : 50, ss);
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      for (let i = 0; i < 5; i++) {
+        const x = ((i * 150 + T * 8) % (W + 100)) - 50, y = 20 + (i % 3) * 18;
+        ctx.beginPath(); ctx.ellipse(x, y, 24, 8, 0, 0, Math.PI * 2); ctx.ellipse(x + 16, y - 4, 16, 8, 0, 0, Math.PI * 2); ctx.fill();
+      }
     }
-    ctx.fillStyle = '#8ad660'; ctx.beginPath(); ctx.ellipse(W * 0.25, H * 0.72, W * 0.45, H * 0.25, 0, Math.PI, 0); ctx.fill();
-    ctx.fillStyle = '#6fc24c'; ctx.beginPath(); ctx.ellipse(W * 0.8, H * 0.75, W * 0.4, H * 0.22, 0, Math.PI, 0); ctx.fill();
-    ctx.fillStyle = '#5fb045'; ctx.fillRect(0, H * 0.72, W, H * 0.28);
-    ctx.fillStyle = '#57a63f';
+    ctx.fillStyle = night ? '#3f8350' : '#8ad660'; ctx.beginPath(); ctx.ellipse(W * 0.25, H * 0.72, W * 0.45, H * 0.25, 0, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = night ? '#346f44' : '#6fc24c'; ctx.beginPath(); ctx.ellipse(W * 0.8, H * 0.75, W * 0.4, H * 0.22, 0, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = night ? '#2c603b' : '#5fb045'; ctx.fillRect(0, H * 0.72, W, H * 0.28);
+    if (night) drawFireflies(0, H * 0.45, H * 0.5, 7);
+    ctx.fillStyle = night ? '#275635' : '#57a63f';
     for (let x = 0; x < W; x += 16) ctx.fillRect(x + ((x / 16) % 2) * 6, H * 0.72 + 6 + ((x / 16) % 3) * 10, 3, 5);
+  }
+
+  function drawFireflies(x0, y0, h, n) {
+    for (let i = 0; i < n; i++) {
+      const x = x0 + (0.5 + 0.5 * Math.sin(T * 0.23 + i * 2.1) * Math.cos(T * 0.11 + i)) * (W - x0);
+      const y = y0 + (0.5 + 0.5 * Math.sin(T * 0.37 + i * 1.3)) * h;
+      const a = 0.35 + 0.65 * Math.max(0, Math.sin(T * 2.2 + i * 1.9));
+      const g = ctx.createRadialGradient(x, y, 0, x, y, 9);
+      g.addColorStop(0, 'rgba(240,255,140,' + a + ')'); g.addColorStop(1, 'rgba(240,255,140,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,220,' + a + ')'; ctx.beginPath(); ctx.arc(x, y, 1.6, 0, Math.PI * 2); ctx.fill();
+    }
   }
 
   // ---------- Zeichnen: Spiel ----------
@@ -759,7 +833,7 @@
       if (p.state === 'chew') { name = 'mampfi2'; o.sy = 1 + Math.sin(T * 10) * 0.06; o.sx = 1 - Math.sin(T * 10) * 0.04; }
       if (p.anim > 0) o.sx = 1.15;
     }
-    if (p.type === 'sonne' && (p.t < 1 || p.anim > 0)) { o.sx = o.sy = 1 + Math.abs(Math.sin(T * 12)) * 0.08; }
+    if ((p.type === 'sonne' || p.type === 'mondblume') && (p.t < 1 || p.anim > 0)) { o.sx = o.sy = 1 + Math.abs(Math.sin(T * 12)) * 0.08; }
     ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.beginPath(); ctx.ellipse(x, yb - 1, 13, 3.5, 0, 0, Math.PI * 2); ctx.fill();
     spr(name, x, yb, 2, o);
     if (p.type === 'mampfi' && p.state === 'chew' && Math.floor(T * 2) % 2 === 0) txt('mampf', x + 4, yb - 42, 9, '#fff');
@@ -782,6 +856,9 @@
     if (a.state === 'butterfly') { name = 'schmetterling'; o.sx = 0.3 + Math.abs(Math.sin(a.t * 12)) * 0.7; }
     if (a.state === 'fly') { o.rot = a.rot; o.center = true; o.dy = -20; }
     if (a.state === 'flee') o.rot = -0.15;
+    if (a.jt > 0 && a.state === 'walk') o.rot = -0.35;
+    if (a.bt > 0 && a.state === 'walk') o.rot = 0.25;
+    if (a.rolled && (a.state === 'walk' || a.state === 'eat')) { name = 'igelball'; o.rot = a.state === 'walk' ? -a.t * 9 : 0; o.center = true; o.dy = -16; }
     if (a.state === 'walk' || a.state === 'eat' || a.state === 'leave' || a.state === 'thief' || a.state === 'flee') {
       ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.ellipse(a.x, ground, d.boss ? 26 : 13, 3.5, 0, 0, Math.PI * 2); ctx.fill();
     }
@@ -820,7 +897,7 @@
     const f = G.spawn.length ? G.si / G.spawn.length : 0;
     if (f > 0) rrect(bx + 2, 13, Math.max(8, (bw - 4) * f), 8, 4, '#ffd93b');
     spr('flag', bx + bw + 6, 26, 1.6);
-    spr(LEVELS[G.level].boss ? 'dachs' : 'hase', bx - 12, 28, LEVELS[G.level].boss ? 0.6 : 1);
+    spr(G.L.boss || (G.L.night ? 'igel' : 'hase'), bx - 12, 28, G.L.boss ? 0.6 : 1);
     txt('Level ' + (G.level + 1), bx + bw / 2, 17, 9, '#fff', 'center', '#1d1a2f', 2.5);
     roundBtn(W - 22, 17, 13, '#ffd93b', 'pause', () => { G.paused = true; });
   }
@@ -915,7 +992,7 @@
     const q = G.quake > 0 && !G.paused ? G.quake * 6 : 0;
     ctx.save();
     if (q) ctx.translate(rnd(-q, q), rnd(-q, q));
-    drawField(G.lives);
+    drawField(G.lives, G.L.night);
     if (G.sel && G.sel !== 'shovel') {
       ctx.fillStyle = 'rgba(255,255,255,' + (0.1 + Math.sin(T * 5) * 0.06) + ')';
       for (let r = 0; r < LANES; r++) for (let c = 0; c < G.cols; c++) if (!G.grid[r][c]) ctx.fillRect(FX + c * CELL + 2, TOP + r * CELL + 2, CELL - 4, CELL - 4);
@@ -930,6 +1007,7 @@
     }
     drawShots();
     for (const a of G.animals) if (a.state === 'fly' || a.state === 'float' || a.state === 'butterfly') drawAnimal(a);
+    if (G.L.night) drawFireflies(FX, TOP + 6, LANES * CELL - 12, 6);
     drawBooms();
     drawFx(G.fx);
     ctx.restore();
@@ -957,7 +1035,7 @@
     const cy = p.y + 84;
     roundBtn(W / 2, cy, 28, '#46c03f', 'play', () => { G.paused = false; });
     roundBtn(W / 2 - 80, cy, 20, '#ff9a1f', 'retry', () => startLevel(G.level));
-    roundBtn(W / 2 + 80, cy, 20, '#2f86e0', 'map', () => { Snd.music(false); screen = 'map'; });
+    roundBtn(W / 2 + 80, cy, 20, '#2f86e0', 'map', () => { Snd.music(false); toMap(G.level); });
     roundBtn(W / 2 - 30, cy + 58, 16, '#a056dc', 'sound', () => Snd.setSound(!save.sound), !save.sound);
     roundBtn(W / 2 + 30, cy + 58, 16, '#a056dc', 'music', () => Snd.setMusic(!save.music), !save.music);
   }
@@ -965,26 +1043,28 @@
     drawPlay();
     buttons = [];
     dim(0.35);
-    const final = G.level === LEVELS.length - 1;
+    const bossLvl = !!G.L.boss, last = G.level === NL - 1;
+    const final = bossLvl;
     const p = panel(300, Math.min(220, H - 16));
     const t = T - endTime;
-    txt(final ? 'Garten gerettet!' : 'Super!', W / 2, p.y + 26, final ? 22 : 26, '#ffd93b');
+    txt(bossLvl ? (G.L.night ? 'Nacht-Garten gerettet!' : 'Garten gerettet!') : 'Super!', W / 2, p.y + 26, bossLvl ? 22 : 26, '#ffd93b');
+    if (bossLvl && !last) txt('Neue Welt: der Nacht-Garten!', W / 2, p.y + 50, 11, '#5a3a00', 'center', null);
     for (let i = 0; i < 3; i++) {
       const appear = t > 0.4 + i * 0.35;
       if (appear && !G['st' + i]) { G['st' + i] = true; if (i < G.stars) Snd.play('star'); }
       const sc = appear ? 3.2 + Math.max(0, 0.6 - (t - 0.4 - i * 0.35) * 3) : 0;
-      if (sc > 0) spr(i < G.stars ? 'star' : 'star0', W / 2 + (i - 1) * 46, p.y + 92 - (i === 1 ? 8 : 0), sc);
+      if (sc > 0) spr(i < G.stars ? 'star' : 'star0', W / 2 + (i - 1) * 46, p.y + 92 + (bossLvl && !last ? 12 : 0) - (i === 1 ? 8 : 0), sc);
     }
     if (final) {
-      spr('dachs', p.x + 52, p.y + 150, 1.6);
+      spr(G.L.boss, p.x + 52, p.y + 150, 1.6);
       spr('picnic', p.x + 108, p.y + 150, 2);
       spr('schnapp2', p.x + 160, p.y + 150 - Math.abs(Math.sin(T * 5)) * 6, 2);
     } else {
       spr('schnapp2', p.x + 46, p.y + 160 - Math.abs(Math.sin(T * 5)) * 8, 2.4);
     }
     const by = p.y + Math.min(220, H - 16) - 40;
-    roundBtn(W / 2 + (final ? 100 : 60), by, 24, '#2f86e0', 'map', () => { screen = 'map'; });
-    if (!final) roundBtn(W / 2 + 118, by, 28, '#46c03f', 'play', () => openLevel(G.level + 1));
+    roundBtn(W / 2 + (last ? 100 : final ? 58 : 60), by, 24, '#2f86e0', 'map', () => toMap(Math.min(G.level + 1, save.max - 1)));
+    if (!last) roundBtn(W / 2 + 118, by, 28, '#46c03f', 'play', () => openLevel(G.level + 1));
     drawFx(G.fx);
   }
   function drawLose() {
@@ -997,8 +1077,9 @@
     spr('hase', p.x + 60, p.y + 130 - Math.abs(Math.sin(T * 6)) * 6, 2.4);
     spr('carrot', p.x + 34, p.y + 108, 2, { rot: -0.6 });
     roundBtn(W / 2 + 40, p.y + 112, 30, '#46c03f', 'retry', () => startLevel(G.level));
-    roundBtn(W / 2 + 104, p.y + 112, 20, '#2f86e0', 'map', () => { screen = 'map'; });
+    roundBtn(W / 2 + 104, p.y + 112, 20, '#2f86e0', 'map', () => toMap(G.level));
   }
+  function toMap(level) { mapWorld = level >= 10 ? 1 : 0; screen = 'map'; }
 
   // ---------- Menüs ----------
   function drawTitle() {
@@ -1025,28 +1106,39 @@
     return pts;
   }
   function drawMap() {
-    drawBackdrop();
-    ctx.fillStyle = 'rgba(95,176,69,0.55)'; ctx.fillRect(0, H * 0.2, W, H * 0.8);
+    const night = mapWorld === 1, base = mapWorld * 10;
+    drawBackdrop(night, true);
+    ctx.fillStyle = night ? 'rgba(44,96,59,0.55)' : 'rgba(95,176,69,0.55)'; ctx.fillRect(0, H * 0.2, W, H * 0.8);
     const pts = mapNodes();
-    ctx.strokeStyle = '#f5ead7'; ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.setLineDash([2, 12]);
+    ctx.strokeStyle = night ? '#c9d4ff' : '#f5ead7'; ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.setLineDash([2, 12]);
     ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.stroke();
     ctx.setLineDash([]);
-    txt('Wähle ein Level', W / 2, 20, 16, '#fff');
-    pts.forEach((p, i) => {
-      const open = i < save.max, cur = i === save.max - 1 && !save.stars[i];
+    txt(night ? 'Welt 2: Nacht-Garten' : 'Welt 1: Sonnen-Garten', W / 2, 20, 16, '#fff');
+    pts.forEach((p, j) => {
+      const i = base + j, open = i < save.max, cur = i === save.max - 1 && !save.stars[i];
       const r = cur ? 19 + Math.sin(T * 5) * 2 : 18;
       ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.arc(p.x, p.y + 3, r, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = open ? (i === 9 ? '#ff9a1f' : '#ffd93b') : '#9aa0aa';
+      ctx.fillStyle = open ? (j === 9 ? '#ff9a1f' : night ? '#b8c6ff' : '#ffd93b') : '#9aa0aa';
       ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
       ctx.lineWidth = 2.5; ctx.strokeStyle = '#1d1a2f'; ctx.stroke();
       if (open) txt(String(i + 1), p.x, p.y + 1, 18, '#fff');
       else spr('lock', p.x, p.y + 12, 1.6);
-      if (i === 9 && !save.stars[9]) spr('dachs', p.x + 26, p.y + 16, 0.9);
+      if (j === 9 && !save.stars[i]) spr(LEVELS[i].boss, p.x + 26, p.y + 16, 0.9);
       for (let s = 0; s < 3; s++) if (open) spr(s < save.stars[i] ? 'star' : 'star0', p.x + (s - 1) * 13, p.y + 34, 0.9);
       if (cur) spr('schnapp', p.x - 30, p.y + 14 - Math.abs(Math.sin(T * 4)) * 4, 1.4);
       if (open) button(p.x - 24, p.y - 24, 48, 56, () => { Snd.play('click'); openLevel(i); });
     });
     roundBtn(24, 22, 15, '#2f86e0', 'home', () => { screen = 'title'; });
+    // Welt wechseln
+    const w2open = save.max > 10, pulse = (mapWorld === 0 && w2open && !save.stars[10]) ? Math.sin(T * 5) * 2 : 0;
+    if (mapWorld === 0) {
+      roundBtn(W - 24, 22, 15 + pulse, w2open ? '#5b4fd6' : '#9aa0aa', 'play', () => { if (w2open) mapWorld = 1; else Snd.play('nope'); });
+      if (!w2open) spr('lock', W - 46, 34, 1.1);
+      else spr('mond', W - 52, 22, 0.9, { center: true });
+    } else {
+      roundBtn(W - 24, 22, 15, '#46c03f', 'back', () => { mapWorld = 0; });
+      spr('sun', W - 52, 22, 0.9, { center: true });
+    }
   }
 
   function drawIntro() {
@@ -1058,7 +1150,7 @@
     const p = panel(320, Math.min(230, H - 16));
     const ph = Math.min(230, H - 16);
     txt(isPlant ? 'Neue Pflanze!' : 'Neues Tier!', W / 2, p.y + 24, 20, isPlant ? '#a3e86a' : '#ffd93b');
-    const big = key === 'dachs' ? 2.6 : 4;
+    const big = !isPlant && d.boss ? 2.6 : 4;
     spr(key, p.x + 70, p.y + ph - 30 + (isPlant ? 0 : -Math.abs(Math.sin(T * 6)) * 5), big, { sy: 1 + Math.sin(T * 3) * 0.03 });
     txt(d.name, p.x + 210, p.y + 70, 17, '#fff');
     const words = d.info.split(' '); let line = '', ly = p.y + 100;
@@ -1127,7 +1219,7 @@
   function drawSheet() {
     ctx.fillStyle = '#e8f4ff'; ctx.fillRect(0, 0, W, H);
     let x = 10, y = 10, rowH = 0;
-    for (const n of SPR.names) {
+    for (const n of SPR.names.slice(+(qs.get('from') || 0))) {
       const c0 = SPR.get(n, 1), sc = c0.uw > 24 ? 2 : 3, c = SPR.get(n, sc * scale);
       if (x + c.uw * sc > W - 10) { x = 10; y += rowH + 14; rowH = 0; }
       ctx.drawImage(c, x, y, c.uw * sc, c.uh * sc);
@@ -1151,8 +1243,9 @@
       if (near >= 2 && tryP('kirsche', a.row, c)) return;
     }
     for (const r of threat) if (G.animals.some((a) => a.row === r && a.type === 'maulwurf') && !cnt(r, 'doppel') && tryP('doppel', r, 3)) return;
-    const flowers = G.grid.flat().filter((p) => p && p.type === 'sonne').length;
-    if (flowers < Math.min(LANES, 4)) for (let r = 0; r < LANES; r++) if (tryP('sonne', r, 0)) return;
+    const SUN = has('mondblume') ? 'mondblume' : 'sonne';
+    const flowers = G.grid.flat().filter((p) => p && p.type === SUN).length;
+    if (flowers < Math.min(LANES, 4)) for (let r = 0; r < LANES; r++) if (tryP(SUN, r, 0)) return;
     for (const r of threat) {
       if (!cnt(r, 'blubber') && tryP('blubber', r, 2)) return;
       if (!cnt(r, 'mampfi') && tryP('mampfi', r, 3)) return;
@@ -1165,12 +1258,13 @@
   // "Kind": reagiert langsam, platziert eher zufällig, nutzt nur Sonnenblume + Schnapp (+ manchmal andere)
   function kidBot() {
     for (const s of G.suns) if (Math.random() < 0.7) collectSun(s);
-    const flowers = G.grid.flat().filter((p) => p && p.type === 'sonne').length;
+    const SUN = G.L.plants.includes('mondblume') ? 'mondblume' : 'sonne';
+    const flowers = G.grid.flat().filter((p) => p && p.type === SUN).length;
     const r = Math.floor(Math.random() * LANES);
-    if (flowers < 2 && canPlace('sonne')) { placePlant('sonne', r, 0); return; }
+    if (flowers < 2 && canPlace(SUN)) { placePlant(SUN, r, 0); return; }
     const threat = G.animals.filter(active).map((a) => a.row);
     const row = threat.length && Math.random() < 0.6 ? threat[Math.floor(Math.random() * threat.length)] : r;
-    const extra = G.L.plants.filter((t) => t !== 'sonne' && t !== 'schnapp');
+    const extra = G.L.plants.filter((t) => t !== SUN && t !== 'schnapp');
     if (extra.length && Math.random() < 0.25) { const t = extra[Math.floor(Math.random() * extra.length)]; if (canPlace(t)) { placePlant(t, row, 2 + Math.floor(Math.random() * 3)); return; } }
     if (canPlace('schnapp')) placePlant('schnapp', row, 1 + Math.floor(Math.random() * 3));
   }
@@ -1207,11 +1301,13 @@
 
   function setupShot(kind) {
     const lvl = Math.max(0, (+qs.get('level') || 1) - 1);
-    save.max = +(qs.get('max') || 7); save.stars = [3, 3, 2, 3, 1, 2, 0, 0, 0, 0];
+    save.max = +(qs.get('max') || 7); save.stars = [3, 3, 2, 3, 1, 2, 3, 3, 2, 3, 2, 1]; padSave();
+    for (let i = save.max - 1; i < NL; i++) save.stars[i] = 0;
+    mapWorld = +(qs.get('world') || 1) - 1;
     if (kind === 'title') screen = 'title';
     else if (kind === 'map') screen = 'map';
     else if (kind === 'sheet') screen = 'sheet';
-    else if (kind === 'intro') { introLevel = lvl; introList = LEVELS[lvl].intro.slice(); introIdx = +(qs.get('idx') || 0); screen = 'intro'; }
+    else if (kind === 'intro') { introLevel = lvl; mapWorld = lvl >= 10 ? 1 : 0; introList = LEVELS[lvl].intro.slice(); introIdx = +(qs.get('idx') || 0); screen = 'intro'; }
     else {
       if (kind === 'tut') save.stars[0] = 0;
       startLevel(lvl);
