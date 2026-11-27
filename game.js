@@ -27,8 +27,10 @@
     kirsche: { name: 'Kirschbombe',   cost: 150, cd: 25, hp: 99, fuse: 1.1, info: 'BUMM! Alle Tiere in der Nähe erschrecken sich und rennen weg.' },
     doppel:  { name: 'Doppel-Schnapp', cost: 150, cd: 6, hp: 6,  rate: 1.4, info: 'Zwei Köpfe! Spuckt nach vorne und nach hinten.' },
     atompilz: { name: 'Atompilz',     cost: 250, cd: 40, hp: 99, fuse: 1.6, info: 'Riesen-BUMM! Alle Tiere werden zu Schmetterlingen.' },
-    mondblume: { name: 'Mondblume',   cost: 25,  cd: 5,  hp: 5,  info: 'Die Sonnenblume schläft nachts. Die Mondblume macht Taler im Dunkeln!' }
+    mondblume: { name: 'Mondblume',   cost: 25,  cd: 5,  hp: 5,  info: 'Die Sonnenblume schläft nachts. Die Mondblume macht Taler im Dunkeln!' },
+    frostblume: { name: 'Frost-Blume', cost: 125, cd: 8, hp: 6,  rate: 2.2, info: 'Spuckt Schneeflocken. Getroffene Tiere frieren kurz ein!' }
   };
+  PLANTS.sonne.role = PLANTS.mondblume.role = 'sun';
   const ANIMALS = {
     schnecke:  { name: 'Schnecke Schnecki', hp: 3,  speed: 5.5, bite: 1,   info: 'Ganz langsam unterwegs.' },
     hase:      { name: 'Hase Hoppel',       hp: 4,  speed: 9,   bite: 1,   hop: true, info: 'Hüpft flink zu den Karotten.' },
@@ -39,8 +41,13 @@
     igel:      { name: 'Igel Ingo',         hp: 7,  speed: 6,   bite: 1,   roll: true, info: 'Rollt sich ein und kugelt schnell weiter!' },
     eichhoernchen: { name: 'Eichhörnchen Flitz', hp: 5, speed: 10, bite: 1, jump: true, info: 'Springt einmal über eine Pflanze!' },
     ziege:     { name: 'Ziegenbock Zacharias', hp: 10, speed: 6, bite: 1.2, ram: true, info: 'Rammt die erste Pflanze mit seinen Hörnern. RUMMS!' },
-    baer:      { name: 'Brummbär Bruno',    hp: 70, speed: 3,   bite: 3.5, boss: true, info: 'Der Chef im Nacht-Garten. Er will Honig und Karotten!' }
+    baer:      { name: 'Brummbär Bruno',    hp: 70, speed: 3,   bite: 3.5, boss: true, info: 'Der Chef im Nacht-Garten. Er will Honig und Karotten!' },
+    pinguin:   { name: 'Pinguin Pino',      hp: 5,  speed: 7,   bite: 1,   slide: true, info: 'Rutscht auf dem Bauch ganz schnell heran!' },
+    robbe:     { name: 'Robbe Rosa',        hp: 6,  speed: 6,   bite: 1,   shield: 2, info: 'Ihr Ball lässt die ersten zwei Beeren abprallen.' },
+    eisbaerkind: { name: 'Eisbär-Kind Knut', hp: 12, speed: 4.5, bite: 1.5, info: 'Klein, aber ganz schön stark!' },
+    eisbaer:   { name: 'Eisbär Eisbert',    hp: 80, speed: 3,   bite: 3.5, boss: true, power: 'freeze', info: 'Der Eis-König! Er pustet Pflanzen zu Eisblöcken.' }
   };
+  const W3 = ['sonne', 'schnapp', 'frostblume', 'doppel', 'kaktus', 'mampfi', 'kirsche', 'atompilz'];
   const W2 = ['mondblume', 'schnapp', 'doppel', 'kaktus', 'blubber', 'mampfi', 'kirsche', 'atompilz'];
   const LEVELS = [
     { plants: ['sonne', 'schnapp'], intro: [{ plant: 'schnapp' }, { plant: 'sonne' }, { animal: 'schnecke' }], waves: { schnecke: 5 }, first: 18, gap: 12 },
@@ -54,18 +61,47 @@
     { plants: ['sonne', 'schnapp', 'doppel', 'kaktus', 'blubber', 'mampfi', 'kirsche', 'atompilz'], intro: [], waves: { schnecke: 3, hase: 5, raupe: 4, maulwurf: 4, waschbaer: 4 }, first: 16, gap: 7 },
     { plants: ['sonne', 'schnapp', 'doppel', 'kaktus', 'blubber', 'mampfi', 'kirsche', 'atompilz'], intro: [{ animal: 'dachs' }], waves: { hase: 5, raupe: 3, maulwurf: 3, waschbaer: 4 }, first: 15, gap: 6.5, boss: 'dachs' },
     // Welt 2: Nacht-Garten
-    { night: true, plants: W2, intro: [{ plant: 'mondblume' }, { animal: 'igel' }], waves: { schnecke: 3, hase: 3, igel: 3 }, first: 16, gap: 9.5 },
-    { night: true, plants: W2, intro: [{ animal: 'eichhoernchen' }], waves: { hase: 3, igel: 3, eichhoernchen: 3 }, first: 16, gap: 9 },
-    { night: true, plants: W2, intro: [], waves: { raupe: 3, igel: 3, eichhoernchen: 4, maulwurf: 2 }, first: 15, gap: 8.5 },
-    { night: true, plants: W2, intro: [{ animal: 'ziege' }], waves: { hase: 3, eichhoernchen: 3, ziege: 3 }, first: 15, gap: 8.5 },
-    { night: true, plants: W2, intro: [], waves: { igel: 4, maulwurf: 3, ziege: 3, raupe: 2 }, first: 16, gap: 8.6 },
-    { night: true, plants: W2, intro: [], waves: { waschbaer: 3, eichhoernchen: 4, igel: 4 }, first: 15, gap: 8 },
-    { night: true, plants: W2, intro: [], waves: { ziege: 4, maulwurf: 4, hase: 4 }, first: 15, gap: 7.5 },
-    { night: true, plants: W2, intro: [], waves: { igel: 4, eichhoernchen: 4, ziege: 3, waschbaer: 3 }, first: 16, gap: 7 },
-    { night: true, plants: W2, intro: [], waves: { hase: 4, igel: 4, eichhoernchen: 4, ziege: 4, waschbaer: 3 }, first: 16, gap: 6.8 },
-    { night: true, plants: W2, intro: [{ animal: 'baer' }], waves: { igel: 4, eichhoernchen: 4, ziege: 3, waschbaer: 3 }, first: 15, gap: 6.5, boss: 'baer' }
+    { plants: W2, intro: [{ plant: 'mondblume' }, { animal: 'igel' }], waves: { schnecke: 3, hase: 3, igel: 3 }, first: 16, gap: 9.5 },
+    { plants: W2, intro: [{ animal: 'eichhoernchen' }], waves: { hase: 3, igel: 3, eichhoernchen: 3 }, first: 16, gap: 9 },
+    { plants: W2, intro: [], waves: { raupe: 3, igel: 3, eichhoernchen: 4, maulwurf: 2 }, first: 15, gap: 8.5 },
+    { plants: W2, intro: [{ animal: 'ziege' }], waves: { hase: 3, eichhoernchen: 3, ziege: 3 }, first: 15, gap: 8.5 },
+    { plants: W2, intro: [], waves: { igel: 4, maulwurf: 3, ziege: 3, raupe: 2 }, first: 16, gap: 8.6 },
+    { plants: W2, intro: [], waves: { waschbaer: 3, eichhoernchen: 4, igel: 4 }, first: 15, gap: 8 },
+    { plants: W2, intro: [], waves: { ziege: 4, maulwurf: 4, hase: 4 }, first: 15, gap: 7.5 },
+    { plants: W2, intro: [], waves: { igel: 4, eichhoernchen: 4, ziege: 3, waschbaer: 3 }, first: 16, gap: 7 },
+    { plants: W2, intro: [], waves: { hase: 4, igel: 4, eichhoernchen: 4, ziege: 4, waschbaer: 3 }, first: 16, gap: 6.8 },
+    { plants: W2, intro: [{ animal: 'baer' }], waves: { igel: 4, eichhoernchen: 4, ziege: 3, waschbaer: 3 }, first: 15, gap: 6.5, boss: 'baer' },
+    // Welt 3: Eiswelt
+    { plants: W3, intro: [{ plant: 'frostblume' }, { animal: 'pinguin' }], waves: { schnecke: 2, hase: 3, pinguin: 4 }, first: 16, gap: 9.5 },
+    { plants: W3, intro: [], waves: { pinguin: 4, igel: 3, hase: 3 }, first: 16, gap: 9 },
+    { plants: W3, intro: [{ animal: 'robbe' }], waves: { pinguin: 3, robbe: 3, eichhoernchen: 3 }, first: 16, gap: 9 },
+    { plants: W3, intro: [], waves: { robbe: 4, pinguin: 4, ziege: 2 }, first: 15, gap: 8.5 },
+    { plants: W3, intro: [{ animal: 'eisbaerkind' }], waves: { pinguin: 3, robbe: 3, eisbaerkind: 2 }, first: 16, gap: 8.6 },
+    { plants: W3, intro: [], waves: { eisbaerkind: 3, pinguin: 4, maulwurf: 3 }, first: 15, gap: 8 },
+    { plants: W3, intro: [], waves: { robbe: 4, eisbaerkind: 3, waschbaer: 3 }, first: 15, gap: 7.8 },
+    { plants: W3, intro: [], waves: { pinguin: 5, robbe: 4, eisbaerkind: 3 }, first: 16, gap: 7.5 },
+    { plants: W3, intro: [], waves: { pinguin: 4, robbe: 4, eisbaerkind: 3, igel: 3, ziege: 2 }, first: 16, gap: 7 },
+    { plants: W3, intro: [{ animal: 'eisbaer' }], waves: { pinguin: 4, robbe: 3, eisbaerkind: 3, eichhoernchen: 3 }, first: 15, gap: 6.8, boss: 'eisbaer' }
   ];
   const NL = LEVELS.length;
+
+  // ---------- Welten und ihr Aussehen ----------
+  const THEMES = {
+    garden: { sky: ['#7fd0ff', '#bfe9ff'], back: ['#7fd0ff', '#d3f1ff'], grass: ['#7fd65a', '#72c94f', '#5fb045', '#57a63f', '#5fb045'],
+      hills: ['#8ad660', '#6fc24c', '#5fb045', '#57a63f'], map: 'rgba(95,176,69,0.55)', path: '#f5ead7', node: '#ffd93b', orb: 'sun', sunRate: 1, hud: 'hase' },
+    night: { sky: ['#141a40', '#2c3a78'], back: ['#141a40', '#3b4c8f'], grass: ['#4a9a5c', '#418d53', '#2f6f45', '#2a6640', '#2f6f45'],
+      hills: ['#3f8350', '#346f44', '#2c603b', '#275635'], map: 'rgba(44,96,59,0.55)', path: '#c9d4ff', node: '#b8c6ff', orb: 'mond', stars: true, sunRate: 1.6, ambient: 'fireflies', hud: 'igel' },
+    eis: { sky: ['#8fcff7', '#dff3ff'], back: ['#8fcff7', '#eaf8ff'], grass: ['#f2faff', '#e0eff9', '#c8dcea', '#bdd3e3', '#c9e2f2'],
+      hills: ['#ffffff', '#eaf5fc', '#dcecf6', '#cfe3f0'], map: 'rgba(214,234,247,0.6)', path: '#6aaedc', node: '#bfe6ff', orb: 'sun', sunRate: 1.15, ambient: 'snow', hud: 'pinguin' }
+  };
+  const WORLDS = [
+    { name: 'Sonnen-Garten', done: 'Garten gerettet!', theme: THEMES.garden },
+    { name: 'Nacht-Garten', done: 'Nacht-Garten gerettet!', theme: THEMES.night },
+    { name: 'Eiswelt', done: 'Eiswelt gerettet!', theme: THEMES.eis }
+  ];
+  const SOON = 'Strandwelt';
+  const worldOf = (n) => Math.floor(n / 10);
+  LEVELS.forEach((L, i) => { L.world = worldOf(i); L.theme = WORLDS[L.world].theme; });
 
   // ---------- Speicherstand (nur lokal auf dem Gerät) ----------
   const SAVE_KEY = 'schnapp-pflanze-v1';
@@ -76,7 +112,7 @@
   if (!Array.isArray(save.seen)) save.seen = [];
   function padSave() { save.stars = Array.from({ length: NL }, (_, i) => save.stars[i] || 0); save.fails = Array.from({ length: NL }, (_, i) => save.fails[i] || 0); }
   padSave();
-  let mapWorld = save.max > 10 ? 1 : 0;
+  let mapWorld = Math.min(WORLDS.length - 1, worldOf(save.max - 1));
   function store() { if (TEST || SHOT) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* egal */ } }
 
   // ---------- Sound (alles im Code erzeugt) ----------
@@ -147,6 +183,8 @@
           [784, 988, 1175, 1568, 1976].forEach((f, i) => this.tone(f, 0.25, 'triangle', 0.08, null, 0.5 + i * 0.09));
           break;
         case 'hop': this.tone(380, 0.22, 'sine', 0.12, 980); break;
+        case 'freeze': [1568, 2093, 2637].forEach((f, i) => this.tone(f, 0.14, 'triangle', 0.05, f * 1.1, i * 0.05)); break;
+        case 'plopp': this.tone(480, 0.1, 'square', 0.07, 900); break;
         case 'ram': this.noise(0.25, 0.3, 0, 900); this.tone(150, 0.2, 'square', 0.12, 70); break;
         case 'roll': this.tone(600, 0.25, 'triangle', 0.09, 250); break;
         case 'flee': [700, 1100].forEach((f, i) => this.tone(f, 0.12, 'square', 0.05, f * 1.4, 0.15 + i * 0.1)); break;
@@ -245,7 +283,7 @@
   }
 
   function openLevel(n) {
-    introLevel = n; mapWorld = n >= 10 ? 1 : 0;
+    introLevel = n; mapWorld = worldOf(n);
     introList = save.stars[n] ? [] : LEVELS[n].intro.slice();
     for (const t of LEVELS[n].plants) if (!save.seen.includes(t) && !introList.some((i) => i.plant === t)) introList.push({ plant: t });
     introIdx = 0;
@@ -258,7 +296,7 @@
     G.animals.push({
       type: s.type, row: s.row, x: Math.max(W, fieldR() + 20) + 14, hp: d.hp, max: d.hp,
       state: d.dig ? 'under' : 'walk', t: rnd(0, 3), slowT: 0, y: 0, rot: 0, flash: 0, flip: false,
-      eatS: 0, popX: FX + cols() * CELL * rnd(0.38, 0.5)
+      eatS: 0, popX: FX + cols() * CELL * rnd(0.38, 0.5), shield: d.shield || 0, pt: 6, frozenT: 0
     });
   }
 
@@ -341,6 +379,7 @@
   function updatePlant(p, dt) {
     p.anim = Math.max(0, p.anim - dt);
     p.flash = Math.max(0, p.flash - dt * 3);
+    if (p.frozenT > 0) { p.frozenT -= dt; return; }
     p.t -= dt;
     const x = cellX(p.col);
     switch (p.type) {
@@ -359,6 +398,13 @@
         if (p.t <= 0 && enemyAhead(p.row, x)) {
           p.t = PLANTS.blubber.rate; p.anim = 0.3;
           G.shots.push({ kind: 'bubble', row: p.row, x: x + 12, vx: 105 });
+          Snd.play('bubble');
+        }
+        break;
+      case 'frostblume':
+        if (p.t <= 0 && enemyAhead(p.row, x)) {
+          p.t = PLANTS.frostblume.rate; p.anim = 0.3;
+          G.shots.push({ kind: 'snow', row: p.row, x: x + 12, vx: 150 });
           Snd.play('bubble');
         }
         break;
@@ -399,11 +445,18 @@
   }
 
   function hitAnimal(a, s) {
+    if (a.shield > 0) {
+      a.shield--; a.flash = 0.5; Snd.play('plopp');
+      G.fx.push({ kind: 'txt', text: 'Plopp!', x: a.x - 6, y: rowY(a.row) - 26, vx: 0, vy: -24, g: 0, life: 0.7, max: 0.7, color: '#fff', size: 11 });
+      if (!a.shield) G.fx.push({ kind: 'spr', spr: 'berry', x: a.x - 8, y: rowY(a.row) - 22, vx: 40, vy: -90, g: 200, life: 1, max: 1, sc: 1.6 });
+      return;
+    }
     a.hp -= 1; a.flash = 1;
+    if (s.kind === 'snow') { a.frozenT = ANIMALS[a.type].boss ? 0.5 : 1.5; Snd.play('freeze'); }
     if (ANIMALS[a.type].roll && !a.rolled && a.hp > 0) { a.rolled = true; Snd.play('roll'); }
     if (s.kind === 'bubble') a.slowT = 4;
     Snd.play('hit');
-    const col = s.kind === 'bubble' ? '#9fe8ff' : '#ee3b52';
+    const col = s.kind === 'bubble' ? '#9fe8ff' : s.kind === 'snow' ? '#e8f8ff' : '#ee3b52';
     for (let i = 0; i < 5; i++) G.fx.push({ kind: 'px', x: s.x, y: rowY(a.row) - 4, vx: rnd(-40, 40), vy: rnd(-60, 0), g: 150, life: 0.4, max: 0.4, color: col, size: 2 });
     if (a.hp <= 0) defeat(a, s.kind);
   }
@@ -426,6 +479,21 @@
     G.fx.push({ kind: 'txt', text: 'Mopps!', x: FX + 20, y: rowY(a.row) - 18, vx: 0, vy: -20, g: 0, life: 1.2, max: 1.2, color: '#ff9a1f', size: 14 });
   }
 
+  // vorderste Pflanze links vom Tier in seiner Bahn
+  function frontPlant(a) {
+    for (let c = G.cols - 1; c >= 0; c--) { const p = G.grid[a.row][c]; if (p && cellX(c) < a.x) return p; }
+    return null;
+  }
+  function bossPower(a, kind) {
+    if (kind === 'freeze') {
+      const p = frontPlant(a);
+      if (!p) return;
+      p.frozenT = 3; Snd.play('freeze');
+      G.fx.push({ kind: 'txt', text: 'BRRR!', x: a.x - 20, y: rowY(a.row) - 40, vx: 0, vy: -20, g: 0, life: 1, max: 1, color: '#bfe6ff', size: 15 });
+      for (let i = 0; i < 12; i++) { const t = i / 12; G.fx.push({ kind: 'spr', spr: 'schneeflocke', x: a.x - 20 + (cellX(p.col) - a.x + 20) * t, y: rowY(a.row) - 10 + rnd(-6, 6), vx: rnd(-10, 10), vy: rnd(-15, 15), g: 0, life: 0.6 + t * 0.4, max: 1, sc: 1 }); }
+    }
+  }
+
   function plantAt(a) {
     const front = a.x - (ANIMALS[a.type].boss ? 20 : 10);
     const col = Math.floor((front - FX) / CELL);
@@ -435,8 +503,14 @@
 
   function updateAnimal(a, dt) {
     const d = ANIMALS[a.type];
-    a.t += dt;
     a.flash = Math.max(0, a.flash - dt * 4);
+    if (a.frozenT > 0) { a.frozenT -= dt; if (a.state === 'walk' || a.state === 'eat') return; }
+    a.t += dt;
+    // Boss-Fähigkeit
+    if (d.power && (a.state === 'walk' || a.state === 'eat')) {
+      a.pt -= dt;
+      if (a.pt <= 0) { a.pt = 8; bossPower(a, d.power); }
+    }
     if (a.slowT > 0) a.slowT -= dt;
     const slow = a.slowT > 0 ? 0.5 : 1;
     switch (a.state) {
@@ -456,6 +530,7 @@
         if (d.hop) a.y = -Math.abs(Math.sin(a.t * 7)) * 5;
         const p = plantAt(a);
         if (p) {
+          a.slid = true;
           if (d.jump && !a.jumped) { a.jumped = true; a.jt = 0.7; Snd.play('hop'); break; }
           if (d.ram && !a.rammed) {
             a.rammed = true; a.bt = 0.4; p.hp -= 5; p.flash = 1;
@@ -466,7 +541,7 @@
           }
           a.state = 'eat'; a.target = p; a.y = 0; break;
         }
-        a.x -= d.speed * G.speedF * slow * (a.rolled ? 2.2 : 1) * dt;
+        a.x -= d.speed * G.speedF * slow * (a.rolled ? 2.2 : 1) * (d.slide && !a.slid ? 2 : 1) * dt;
         if (a.x <= FX + 4) steal(a);
         break;
       }
@@ -525,7 +600,7 @@
       if (s.boss) { G.banner = 3; G.bannerText = ANIMALS[s.type].name + ' kommt!'; Snd.play('alarm'); }
     }
     G.skyT -= dt;
-    if (G.skyT <= 0) { G.skyT = rnd(8, 11) * (LANES > 3 ? 0.65 : 1) * (G.L.night ? 1.6 : 1); skySun(); }
+    if (G.skyT <= 0) { G.skyT = rnd(8, 11) * (LANES > 3 ? 0.65 : 1) * G.L.theme.sunRate; skySun(); }
     for (const k in G.cd) if (G.cd[k] > 0) G.cd[k] -= dt;
     for (let r = 0; r < LANES; r++) for (let c = 0; c < 10; c++) { const p = G.grid[r][c]; if (p) updatePlant(p, dt); }
     for (const s of G.shots) {
@@ -723,27 +798,25 @@
       if (i % 5 === 0) { ctx.fillRect(x - 3, y - 0.5, 6, 1); ctx.fillRect(x - 0.5, y - 3, 1, 6); }
     }
   }
-  function drawSkyBar(night) {
+  function drawSkyBar(th) {
     const g = ctx.createLinearGradient(0, 0, 0, TOP);
-    if (night) {
-      g.addColorStop(0, '#141a40'); g.addColorStop(1, '#2c3a78');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, TOP);
+    g.addColorStop(0, th.sky[0]); g.addColorStop(1, th.sky[1]);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, TOP);
+    if (th.stars) {
       drawStars(TOP, 18);
       spr('mond', W * 0.82, TOP / 2, 1.5, { center: true });
       return;
     }
-    g.addColorStop(0, '#7fd0ff'); g.addColorStop(1, '#bfe9ff');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, TOP);
     ctx.fillStyle = 'rgba(255,255,255,0.8)';
     for (let i = 0; i < 4; i++) {
       const x = ((i * 170 + T * 6) % (W + 80)) - 40;
       ctx.beginPath(); ctx.ellipse(x, 10 + (i % 2) * 8, 18, 6, 0, 0, Math.PI * 2); ctx.ellipse(x + 12, 7 + (i % 2) * 8, 12, 6, 0, 0, Math.PI * 2); ctx.fill();
     }
   }
-  function drawField(lives, night) {
-    drawSkyBar(night);
+  function drawField(lives, th) {
+    drawSkyBar(th);
     const nc = cols();
-    const gc = night ? ['#4a9a5c', '#418d53', '#2f6f45', '#2a6640', '#2f6f45'] : ['#7fd65a', '#72c94f', '#5fb045', '#57a63f', '#5fb045'];
+    const gc = th.grass;
     for (let r = 0; r < LANES; r++) {
       for (let c = 0; FX + c * CELL < W; c++) {
         const inside = c < nc;
@@ -780,12 +853,13 @@
     for (let y = y0 + 12; y < H; y += 13) ctx.fillRect(0, y, W, 2);
     ctx.fillStyle = '#7a4d24'; ctx.fillRect(0, y0, W, 3);
   }
-  function drawBackdrop(night, onMap) {
+  function drawBackdrop(th, onMap) {
+    th = th || THEMES.garden;
     const g = ctx.createLinearGradient(0, 0, 0, H);
-    if (night) { g.addColorStop(0, '#141a40'); g.addColorStop(0.6, '#3b4c8f'); } else { g.addColorStop(0, '#7fd0ff'); g.addColorStop(0.6, '#d3f1ff'); }
+    g.addColorStop(0, th.back[0]); g.addColorStop(0.6, th.back[1]);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     const sx = onMap ? W - 100 : W - 40, ss = onMap ? 2 : 3;
-    if (night) { drawStars(H * 0.6, 40); spr('mond', sx, onMap ? 34 : 46, ss, { center: true }); }
+    if (th.stars) { drawStars(H * 0.6, 40); spr('mond', sx, onMap ? 34 : 46, ss, { center: true }); }
     else {
       spr('sun', sx, onMap ? 44 : 50, ss);
       ctx.fillStyle = 'rgba(255,255,255,0.85)';
@@ -794,12 +868,25 @@
         ctx.beginPath(); ctx.ellipse(x, y, 24, 8, 0, 0, Math.PI * 2); ctx.ellipse(x + 16, y - 4, 16, 8, 0, 0, Math.PI * 2); ctx.fill();
       }
     }
-    ctx.fillStyle = night ? '#3f8350' : '#8ad660'; ctx.beginPath(); ctx.ellipse(W * 0.25, H * 0.72, W * 0.45, H * 0.25, 0, Math.PI, 0); ctx.fill();
-    ctx.fillStyle = night ? '#346f44' : '#6fc24c'; ctx.beginPath(); ctx.ellipse(W * 0.8, H * 0.75, W * 0.4, H * 0.22, 0, Math.PI, 0); ctx.fill();
-    ctx.fillStyle = night ? '#2c603b' : '#5fb045'; ctx.fillRect(0, H * 0.72, W, H * 0.28);
-    if (night) drawFireflies(0, H * 0.45, H * 0.5, 7);
-    ctx.fillStyle = night ? '#275635' : '#57a63f';
+    const hl = th.hills;
+    ctx.fillStyle = hl[0]; ctx.beginPath(); ctx.ellipse(W * 0.25, H * 0.72, W * 0.45, H * 0.25, 0, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = hl[1]; ctx.beginPath(); ctx.ellipse(W * 0.8, H * 0.75, W * 0.4, H * 0.22, 0, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = hl[2]; ctx.fillRect(0, H * 0.72, W, H * 0.28);
+    drawAmbient(th, 0, onMap ? H * 0.1 : H * 0.45, onMap ? H * 0.85 : H * 0.5, 9);
+    ctx.fillStyle = hl[3];
     for (let x = 0; x < W; x += 16) ctx.fillRect(x + ((x / 16) % 2) * 6, H * 0.72 + 6 + ((x / 16) % 3) * 10, 3, 5);
+  }
+  function drawAmbient(th, x0, y0, h, n) {
+    if (th.ambient === 'fireflies') drawFireflies(x0, y0, h, n);
+    else if (th.ambient === 'snow') {
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      const m = n * 4;
+      for (let i = 0; i < m; i++) {
+        const x = x0 + ((i * 61.7 + Math.sin(T * 0.8 + i) * 10) % (W - x0 + 10) + W) % (W - x0 + 10);
+        const y = y0 + ((T * (14 + (i % 5) * 3) + i * 41.3) % h);
+        ctx.beginPath(); ctx.arc(x, y, 1.2 + (i % 3) * 0.6, 0, Math.PI * 2); ctx.fill();
+      }
+    }
   }
 
   function drawFireflies(x0, y0, h, n) {
@@ -836,6 +923,7 @@
     if ((p.type === 'sonne' || p.type === 'mondblume') && (p.t < 1 || p.anim > 0)) { o.sx = o.sy = 1 + Math.abs(Math.sin(T * 12)) * 0.08; }
     ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.beginPath(); ctx.ellipse(x, yb - 1, 13, 3.5, 0, 0, Math.PI * 2); ctx.fill();
     spr(name, x, yb, 2, o);
+    if (p.frozenT > 0) spr('eisblock', x, yb + 2, 2.05, { alpha: Math.min(1, p.frozenT * 2) });
     if (p.type === 'mampfi' && p.state === 'chew' && Math.floor(T * 2) % 2 === 0) txt('mampf', x + 4, yb - 42, 9, '#fff');
   }
 
@@ -856,6 +944,9 @@
     if (a.state === 'butterfly') { name = 'schmetterling'; o.sx = 0.3 + Math.abs(Math.sin(a.t * 12)) * 0.7; }
     if (a.state === 'fly') { o.rot = a.rot; o.center = true; o.dy = -20; }
     if (a.state === 'flee') o.rot = -0.15;
+    if (d.slide && !a.slid && a.state === 'walk') { name = 'pinguin2'; o.rot = 0; }
+    if (d.shield && !a.shield) name = 'robbe2';
+    if (a.frozenT > 0) o.rot = 0;
     if (a.jt > 0 && a.state === 'walk') o.rot = -0.35;
     if (a.bt > 0 && a.state === 'walk') o.rot = 0.25;
     if (a.rolled && (a.state === 'walk' || a.state === 'eat')) { name = 'igelball'; o.rot = a.state === 'walk' ? -a.t * 9 : 0; o.center = true; o.dy = -16; }
@@ -865,6 +956,7 @@
     spr(name, a.x, yb + (o.dy || 0), 2, o);
     if (a.state === 'float' || a.slowT > 0) spr('bigbubble', a.x, yb + 7, d.boss ? 2.6 : 1.7, { alpha: 0.9, sx: 1 + Math.sin(a.t * 5) * 0.05 });
     if (a.carrot) spr('carrot', a.x - 8, yb - 14, 1.3, { rot: -0.6 });
+    if (a.frozenT > 0 && (a.state === 'walk' || a.state === 'eat')) spr('eisblock', a.x, yb + 2, d.boss ? 3 : 2, { alpha: Math.min(0.9, a.frozenT * 2) });
     if (a.state === 'flee') { txt('!', a.x + 4, yb - (d.boss ? 70 : 44), 16, '#ffd93b'); ctx.fillStyle = '#9fe8ff'; ctx.beginPath(); ctx.ellipse(a.x + 14, yb - 30, 2, 3, 0, 0, Math.PI * 2); ctx.fill(); }
     if (d.boss && targetable(a)) {
       rrect(a.x - 24, yb - 72, 48, 6, 3, '#1d1a2f');
@@ -876,6 +968,7 @@
     for (const s of G.shots) {
       const y = rowY(s.row) - 6;
       if (s.kind === 'berry') spr('berry', s.x, y, 2, { center: true });
+      else if (s.kind === 'snow') spr('schneeflocke', s.x, y, 1.7, { center: true, rot: T * 5 });
       else spr('bubble', s.x, y + Math.sin(T * 8 + s.x) * 2, 1.6, { center: true });
     }
   }
@@ -897,7 +990,7 @@
     const f = G.spawn.length ? G.si / G.spawn.length : 0;
     if (f > 0) rrect(bx + 2, 13, Math.max(8, (bw - 4) * f), 8, 4, '#ffd93b');
     spr('flag', bx + bw + 6, 26, 1.6);
-    spr(G.L.boss || (G.L.night ? 'igel' : 'hase'), bx - 12, 28, G.L.boss ? 0.6 : 1);
+    spr(G.L.boss || G.L.theme.hud, bx - 12, 28, G.L.boss ? 0.6 : 1);
     txt('Level ' + (G.level + 1), bx + bw / 2, 17, 9, '#fff', 'center', '#1d1a2f', 2.5);
     roundBtn(W - 22, 17, 13, '#ffd93b', 'pause', () => { G.paused = true; });
   }
@@ -992,7 +1085,7 @@
     const q = G.quake > 0 && !G.paused ? G.quake * 6 : 0;
     ctx.save();
     if (q) ctx.translate(rnd(-q, q), rnd(-q, q));
-    drawField(G.lives, G.L.night);
+    drawField(G.lives, G.L.theme);
     if (G.sel && G.sel !== 'shovel') {
       ctx.fillStyle = 'rgba(255,255,255,' + (0.1 + Math.sin(T * 5) * 0.06) + ')';
       for (let r = 0; r < LANES; r++) for (let c = 0; c < G.cols; c++) if (!G.grid[r][c]) ctx.fillRect(FX + c * CELL + 2, TOP + r * CELL + 2, CELL - 4, CELL - 4);
@@ -1007,7 +1100,7 @@
     }
     drawShots();
     for (const a of G.animals) if (a.state === 'fly' || a.state === 'float' || a.state === 'butterfly') drawAnimal(a);
-    if (G.L.night) drawFireflies(FX, TOP + 6, LANES * CELL - 12, 6);
+    drawAmbient(G.L.theme, FX, TOP + 6, LANES * CELL - 12, 6);
     drawBooms();
     drawFx(G.fx);
     ctx.restore();
@@ -1047,13 +1140,14 @@
     const final = bossLvl;
     const p = panel(300, Math.min(220, H - 16));
     const t = T - endTime;
-    txt(bossLvl ? (G.L.night ? 'Nacht-Garten gerettet!' : 'Garten gerettet!') : 'Super!', W / 2, p.y + 26, bossLvl ? 22 : 26, '#ffd93b');
-    if (bossLvl && !last) txt('Neue Welt: der Nacht-Garten!', W / 2, p.y + 50, 11, '#5a3a00', 'center', null);
+    txt(bossLvl ? WORLDS[G.L.world].done : 'Super!', W / 2, p.y + 26, bossLvl ? 22 : 26, '#ffd93b');
+    if (bossLvl && !last) txt('Neue Welt: ' + WORLDS[G.L.world + 1].name + '!', W / 2, p.y + 50, 11, '#5a3a00', 'center', null);
+    if (bossLvl && last) txt('Bald kommt die ' + SOON + '!', W / 2, p.y + 50, 11, '#5a3a00', 'center', null);
     for (let i = 0; i < 3; i++) {
       const appear = t > 0.4 + i * 0.35;
       if (appear && !G['st' + i]) { G['st' + i] = true; if (i < G.stars) Snd.play('star'); }
       const sc = appear ? 3.2 + Math.max(0, 0.6 - (t - 0.4 - i * 0.35) * 3) : 0;
-      if (sc > 0) spr(i < G.stars ? 'star' : 'star0', W / 2 + (i - 1) * 46, p.y + 92 + (bossLvl && !last ? 12 : 0) - (i === 1 ? 8 : 0), sc);
+      if (sc > 0) spr(i < G.stars ? 'star' : 'star0', W / 2 + (i - 1) * 46, p.y + 92 + (bossLvl ? 12 : 0) - (i === 1 ? 8 : 0), sc);
     }
     if (final) {
       spr(G.L.boss, p.x + 52, p.y + 150, 1.6);
@@ -1079,7 +1173,7 @@
     roundBtn(W / 2 + 40, p.y + 112, 30, '#46c03f', 'retry', () => startLevel(G.level));
     roundBtn(W / 2 + 104, p.y + 112, 20, '#2f86e0', 'map', () => toMap(G.level));
   }
-  function toMap(level) { mapWorld = level >= 10 ? 1 : 0; screen = 'map'; }
+  function toMap(level) { mapWorld = worldOf(level); screen = 'map'; }
 
   // ---------- Menüs ----------
   function drawTitle() {
@@ -1106,19 +1200,19 @@
     return pts;
   }
   function drawMap() {
-    const night = mapWorld === 1, base = mapWorld * 10;
-    drawBackdrop(night, true);
-    ctx.fillStyle = night ? 'rgba(44,96,59,0.55)' : 'rgba(95,176,69,0.55)'; ctx.fillRect(0, H * 0.2, W, H * 0.8);
+    const th = WORLDS[mapWorld].theme, base = mapWorld * 10;
+    drawBackdrop(th, true);
+    ctx.fillStyle = th.map; ctx.fillRect(0, H * 0.2, W, H * 0.8);
     const pts = mapNodes();
-    ctx.strokeStyle = night ? '#c9d4ff' : '#f5ead7'; ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.setLineDash([2, 12]);
+    ctx.strokeStyle = th.path; ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.setLineDash([2, 12]);
     ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.stroke();
     ctx.setLineDash([]);
-    txt(night ? 'Welt 2: Nacht-Garten' : 'Welt 1: Sonnen-Garten', W / 2, 20, 16, '#fff');
+    txt('Welt ' + (mapWorld + 1) + ': ' + WORLDS[mapWorld].name, W / 2, 20, 16, '#fff');
     pts.forEach((p, j) => {
       const i = base + j, open = i < save.max, cur = i === save.max - 1 && !save.stars[i];
       const r = cur ? 19 + Math.sin(T * 5) * 2 : 18;
       ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.arc(p.x, p.y + 3, r, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = open ? (j === 9 ? '#ff9a1f' : night ? '#b8c6ff' : '#ffd93b') : '#9aa0aa';
+      ctx.fillStyle = open ? (j === 9 ? '#ff9a1f' : th.node) : '#9aa0aa';
       ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
       ctx.lineWidth = 2.5; ctx.strokeStyle = '#1d1a2f'; ctx.stroke();
       if (open) txt(String(i + 1), p.x, p.y + 1, 18, '#fff');
@@ -1130,15 +1224,12 @@
     });
     roundBtn(24, 22, 15, '#2f86e0', 'home', () => { screen = 'title'; });
     // Welt wechseln
-    const w2open = save.max > 10, pulse = (mapWorld === 0 && w2open && !save.stars[10]) ? Math.sin(T * 5) * 2 : 0;
-    if (mapWorld === 0) {
-      roundBtn(W - 24, 22, 15 + pulse, w2open ? '#5b4fd6' : '#9aa0aa', 'play', () => { if (w2open) mapWorld = 1; else Snd.play('nope'); });
-      if (!w2open) spr('lock', W - 46, 34, 1.1);
-      else spr('mond', W - 52, 22, 0.9, { center: true });
-    } else {
-      roundBtn(W - 24, 22, 15, '#46c03f', 'back', () => { mapWorld = 0; });
-      spr('sun', W - 52, 22, 0.9, { center: true });
-    }
+    if (mapWorld < WORLDS.length - 1) {
+      const nb = (mapWorld + 1) * 10, open = save.max > nb, pulse = open && !save.stars[nb] ? Math.sin(T * 5) * 2 : 0;
+      roundBtn(W - 24, 22, 15 + pulse, open ? '#5b4fd6' : '#9aa0aa', 'play', () => { if (open) mapWorld++; else Snd.play('nope'); });
+      if (!open) spr('lock', W - 24, 46, 1.1);
+    } else txt('Bald: ' + SOON + '!', W - 70, H - 14, 11, '#fff');
+    if (mapWorld > 0) roundBtn(W - 62, 22, 15, '#46c03f', 'back', () => { mapWorld--; });
   }
 
   function drawIntro() {
@@ -1243,11 +1334,12 @@
       if (near >= 2 && tryP('kirsche', a.row, c)) return;
     }
     for (const r of threat) if (G.animals.some((a) => a.row === r && a.type === 'maulwurf') && !cnt(r, 'doppel') && tryP('doppel', r, 3)) return;
-    const SUN = has('mondblume') ? 'mondblume' : 'sonne';
+    const SUN = P.find((t) => PLANTS[t].role === 'sun');
     const flowers = G.grid.flat().filter((p) => p && p.type === SUN).length;
     if (flowers < Math.min(LANES, 4)) for (let r = 0; r < LANES; r++) if (tryP(SUN, r, 0)) return;
     for (const r of threat) {
       if (!cnt(r, 'blubber') && tryP('blubber', r, 2)) return;
+      if (!cnt(r, 'frostblume') && tryP('frostblume', r, 2)) return;
       if (!cnt(r, 'mampfi') && tryP('mampfi', r, 3)) return;
       if (!cnt(r, 'kaktus') && G.animals.some((a) => a.row === r && active(a) && ANIMALS[a.type].hp >= 8) && tryP('kaktus', r, 5)) return;
     }
@@ -1258,7 +1350,7 @@
   // "Kind": reagiert langsam, platziert eher zufällig, nutzt nur Sonnenblume + Schnapp (+ manchmal andere)
   function kidBot() {
     for (const s of G.suns) if (Math.random() < 0.7) collectSun(s);
-    const SUN = G.L.plants.includes('mondblume') ? 'mondblume' : 'sonne';
+    const SUN = G.L.plants.find((t) => PLANTS[t].role === 'sun');
     const flowers = G.grid.flat().filter((p) => p && p.type === SUN).length;
     const r = Math.floor(Math.random() * LANES);
     if (flowers < 2 && canPlace(SUN)) { placePlant(SUN, r, 0); return; }
@@ -1307,7 +1399,7 @@
     if (kind === 'title') screen = 'title';
     else if (kind === 'map') screen = 'map';
     else if (kind === 'sheet') screen = 'sheet';
-    else if (kind === 'intro') { introLevel = lvl; mapWorld = lvl >= 10 ? 1 : 0; introList = LEVELS[lvl].intro.slice(); introIdx = +(qs.get('idx') || 0); screen = 'intro'; }
+    else if (kind === 'intro') { introLevel = lvl; mapWorld = worldOf(lvl); introList = LEVELS[lvl].intro.slice(); introIdx = +(qs.get('idx') || 0); screen = 'intro'; }
     else {
       if (kind === 'tut') save.stars[0] = 0;
       startLevel(lvl);
