@@ -23,7 +23,10 @@
     schnapp: { name: 'Schnapp',       cost: 100, cd: 5,  hp: 6,  rate: 1.4, info: 'Spuckt Beeren auf freche Tiere.' },
     kaktus:  { name: 'Kaktus Klaus',  cost: 50,  cd: 14, hp: 26, info: 'Eine starke Mauer. Die Tiere kommen nicht vorbei.' },
     blubber: { name: 'Blubber-Blume', cost: 125, cd: 8,  hp: 6,  rate: 2.6, info: 'Pustet Seifenblasen. Tiere werden ganz langsam.' },
-    mampfi:  { name: 'Mampfi',        cost: 150, cd: 14, hp: 8,  info: 'Schnappt ein Tier und spuckt es über den Zaun!' }
+    mampfi:  { name: 'Mampfi',        cost: 150, cd: 14, hp: 8,  info: 'Schnappt ein Tier und spuckt es über den Zaun!' },
+    kirsche: { name: 'Kirschbombe',   cost: 150, cd: 25, hp: 99, fuse: 1.1, info: 'BUMM! Alle Tiere in der Nähe erschrecken sich und rennen weg.' },
+    doppel:  { name: 'Doppel-Schnapp', cost: 150, cd: 6, hp: 6,  rate: 1.4, info: 'Zwei Köpfe! Spuckt nach vorne und nach hinten.' },
+    atompilz: { name: 'Atompilz',     cost: 250, cd: 40, hp: 99, fuse: 1.6, info: 'Riesen-BUMM! Alle Tiere werden zu Schmetterlingen.' }
   };
   const ANIMALS = {
     schnecke:  { name: 'Schnecke Schnecki', hp: 3,  speed: 5.5, bite: 1,   info: 'Ganz langsam unterwegs.' },
@@ -35,23 +38,24 @@
   };
   const LEVELS = [
     { plants: ['sonne', 'schnapp'], intro: [{ plant: 'schnapp' }, { plant: 'sonne' }, { animal: 'schnecke' }], waves: { schnecke: 5 }, first: 18, gap: 12 },
-    { plants: ['sonne', 'schnapp', 'kaktus'], intro: [{ animal: 'hase' }, { plant: 'kaktus' }], waves: { schnecke: 3, hase: 3 }, first: 16, gap: 10.5 },
-    { plants: ['sonne', 'schnapp', 'kaktus'], intro: [{ animal: 'raupe' }], waves: { schnecke: 3, hase: 3, raupe: 3 }, first: 16, gap: 9.5 },
-    { plants: ['sonne', 'schnapp', 'kaktus', 'blubber'], intro: [{ plant: 'blubber' }], waves: { schnecke: 3, hase: 4, raupe: 3 }, first: 15, gap: 8.5 },
-    { plants: ['sonne', 'schnapp', 'kaktus', 'blubber'], intro: [{ animal: 'maulwurf' }], waves: { schnecke: 2, hase: 4, raupe: 3, maulwurf: 3 }, first: 15, gap: 8 },
-    { plants: ['sonne', 'schnapp', 'kaktus', 'blubber', 'mampfi'], intro: [{ plant: 'mampfi' }], waves: { hase: 5, raupe: 3, maulwurf: 3 }, first: 15, gap: 8.5 },
-    { plants: ['sonne', 'schnapp', 'kaktus', 'blubber', 'mampfi'], intro: [{ animal: 'waschbaer' }], waves: { schnecke: 2, hase: 4, raupe: 3, waschbaer: 3 }, first: 15, gap: 7 },
-    { plants: ['sonne', 'schnapp', 'kaktus', 'blubber', 'mampfi'], intro: [], waves: { hase: 5, raupe: 3, maulwurf: 4, waschbaer: 4 }, first: 16, gap: 7.5 },
-    { plants: ['sonne', 'schnapp', 'kaktus', 'blubber', 'mampfi'], intro: [], waves: { schnecke: 3, hase: 5, raupe: 4, maulwurf: 4, waschbaer: 4 }, first: 16, gap: 7 },
-    { plants: ['sonne', 'schnapp', 'kaktus', 'blubber', 'mampfi'], intro: [{ animal: 'dachs' }], waves: { hase: 5, raupe: 3, maulwurf: 3, waschbaer: 4 }, first: 15, gap: 6.5, boss: true }
+    { plants: ['sonne', 'schnapp', 'kaktus', 'kirsche'], intro: [{ animal: 'hase' }, { plant: 'kaktus' }, { plant: 'kirsche' }], waves: { schnecke: 3, hase: 3 }, first: 16, gap: 10.5 },
+    { plants: ['sonne', 'schnapp', 'doppel', 'kaktus', 'kirsche'], intro: [{ animal: 'raupe' }, { plant: 'doppel' }], waves: { schnecke: 3, hase: 3, raupe: 3 }, first: 16, gap: 9.5 },
+    { plants: ['sonne', 'schnapp', 'doppel', 'kaktus', 'blubber', 'kirsche'], intro: [{ plant: 'blubber' }], waves: { schnecke: 3, hase: 4, raupe: 3 }, first: 15, gap: 8.5 },
+    { plants: ['sonne', 'schnapp', 'doppel', 'kaktus', 'blubber', 'kirsche', 'atompilz'], intro: [{ animal: 'maulwurf' }, { plant: 'atompilz' }], waves: { schnecke: 2, hase: 4, raupe: 3, maulwurf: 3 }, first: 15, gap: 8 },
+    { plants: ['sonne', 'schnapp', 'doppel', 'kaktus', 'blubber', 'mampfi', 'kirsche', 'atompilz'], intro: [{ plant: 'mampfi' }], waves: { hase: 5, raupe: 3, maulwurf: 3 }, first: 15, gap: 8.5 },
+    { plants: ['sonne', 'schnapp', 'doppel', 'kaktus', 'blubber', 'mampfi', 'kirsche', 'atompilz'], intro: [{ animal: 'waschbaer' }], waves: { schnecke: 2, hase: 4, raupe: 3, waschbaer: 3 }, first: 15, gap: 7 },
+    { plants: ['sonne', 'schnapp', 'doppel', 'kaktus', 'blubber', 'mampfi', 'kirsche', 'atompilz'], intro: [], waves: { hase: 5, raupe: 3, maulwurf: 4, waschbaer: 4 }, first: 16, gap: 7.5 },
+    { plants: ['sonne', 'schnapp', 'doppel', 'kaktus', 'blubber', 'mampfi', 'kirsche', 'atompilz'], intro: [], waves: { schnecke: 3, hase: 5, raupe: 4, maulwurf: 4, waschbaer: 4 }, first: 16, gap: 7 },
+    { plants: ['sonne', 'schnapp', 'doppel', 'kaktus', 'blubber', 'mampfi', 'kirsche', 'atompilz'], intro: [{ animal: 'dachs' }], waves: { hase: 5, raupe: 3, maulwurf: 3, waschbaer: 4 }, first: 15, gap: 6.5, boss: true }
   ];
 
   // ---------- Speicherstand (nur lokal auf dem Gerät) ----------
   const SAVE_KEY = 'schnapp-pflanze-v1';
   let save = { max: 1, stars: Array(10).fill(0), fails: Array(10).fill(0), sound: true, music: true };
   if (!TEST && !SHOT) {
-    try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && Array.isArray(s.stars)) save = Object.assign(save, s); } catch (e) { /* privat-Modus */ }
+    try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && Array.isArray(s.stars)) { save = Object.assign(save, s); if (!Array.isArray(s.seen)) save.seen = ['sonne', 'schnapp', 'kaktus', 'blubber', 'mampfi']; } } catch (e) { /* privat-Modus */ }
   }
+  if (!Array.isArray(save.seen)) save.seen = [];
   function store() { if (TEST || SHOT) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* egal */ } }
 
   // ---------- Sound (alles im Code erzeugt) ----------
@@ -84,13 +88,13 @@
       o.connect(g); g.connect(dest || this.master);
       o.start(t); o.stop(t + d + 0.03);
     },
-    noise(d, v, delay) {
+    noise(d, v, delay, freq) {
       if (!this.ac || !save.sound) return;
       const t = this.ac.currentTime + (delay || 0);
       const len = Math.floor(this.ac.sampleRate * d), buf = this.ac.createBuffer(1, len, this.ac.sampleRate), ch = buf.getChannelData(0);
       for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
       const s = this.ac.createBufferSource(), f = this.ac.createBiquadFilter(), g = this.ac.createGain();
-      s.buffer = buf; f.type = 'lowpass'; f.frequency.value = 1400; g.gain.value = v || 0.15;
+      s.buffer = buf; f.type = 'lowpass'; f.frequency.value = freq || 1400; g.gain.value = v || 0.15;
       s.connect(f); f.connect(g); g.connect(this.master); s.start(t);
     },
     play(n) {
@@ -115,6 +119,13 @@
         case 'win': [523, 659, 784, 1046, 784, 1046].forEach((f, i) => this.tone(f, i === 5 ? 0.5 : 0.14, 'square', 0.08, null, i * 0.13)); break;
         case 'lose': [392, 330, 262, 196].forEach((f, i) => this.tone(f, 0.3, 'triangle', 0.16, null, i * 0.22)); break;
         case 'star': this.tone(1318, 0.18, 'square', 0.06, 1760); break;
+        case 'fuse': this.noise(1, 0.05, 0, 5000); this.tone(1200, 1, 'sawtooth', 0.015, 1800); break;
+        case 'boom': this.noise(0.6, 0.45, 0, 700); this.tone(160, 0.5, 'sine', 0.35, 40); break;
+        case 'bigboom':
+          this.noise(1.4, 0.5, 0, 500); this.tone(120, 1.2, 'sine', 0.4, 30);
+          [784, 988, 1175, 1568, 1976].forEach((f, i) => this.tone(f, 0.25, 'triangle', 0.08, null, 0.5 + i * 0.09));
+          break;
+        case 'flee': [700, 1100].forEach((f, i) => this.tone(f, 0.12, 'square', 0.05, f * 1.4, 0.15 + i * 0.1)); break;
       }
     },
     music(on) { this.musicWanted = on; if (on && this.ac) { this.next = this.ac.currentTime + 0.1; } },
@@ -180,8 +191,11 @@
       animals: [], shots: [], suns: [], fx: [], time: 0, skyT: 4,
       spawn: buildSpawns(L), si: 0, sel: null, cd: {}, endT: 0, result: null, paused: false,
       speedF: Math.max(0.75, 1 - 0.08 * fails), banner: 0, bannerText: '', cols: COLS,
-      tut: (n === 0 && !save.stars[0]) ? 0 : -1, stars: 0, shake: {}
+      tut: (n === 0 && !save.stars[0]) ? 0 : -1, stars: 0, shake: {}, booms: [], quake: 0
     };
+    let changed = false;
+    for (const t of L.plants) if (!save.seen.includes(t)) { save.seen.push(t); changed = true; }
+    if (changed) store();
     screen = 'play';
     Snd.music(true);
   }
@@ -209,6 +223,7 @@
   function openLevel(n) {
     introLevel = n;
     introList = save.stars[n] ? [] : LEVELS[n].intro.slice();
+    for (const t of LEVELS[n].plants) if (!save.seen.includes(t) && !introList.some((i) => i.plant === t)) introList.push({ plant: t });
     introIdx = 0;
     if (introList.length) screen = 'intro'; else startLevel(n);
   }
@@ -243,9 +258,10 @@
     const d = PLANTS[type];
     G.sun -= d.cost;
     G.cd[type] = d.cd;
-    G.grid[r][c] = { type, row: r, col: c, hp: d.hp, t: type === 'sonne' ? 5 : 0.4, anim: 0, flash: 0, state: 'idle', chew: 0, born: G.time };
+    G.grid[r][c] = { type, row: r, col: c, hp: d.hp, t: type === 'sonne' ? 5 : (d.fuse || 0.4), t2: 0.6, anim: 0, flash: 0, state: 'idle', chew: 0, born: G.time };
     G.sel = null;
     Snd.play('plant');
+    if (d.fuse) Snd.play('fuse');
     for (let i = 0; i < 8; i++) G.fx.push({ kind: 'px', x: cellX(c) + rnd(-12, 12), y: rowBottom(r) - 4, vx: rnd(-30, 30), vy: rnd(-60, -20), g: 160, life: 0.6, max: 0.6, color: '#8a5530', size: 2 });
     if (G.tut === 1) G.tut = 2;
     return true;
@@ -260,6 +276,42 @@
 
   function enemyAhead(row, x) {
     return G.animals.some((a) => a.row === row && targetable(a) && a.x > x - 4 && a.x < W - 6);
+  }
+  function enemyBehind(row, x) {
+    return G.animals.some((a) => a.row === row && targetable(a) && a.x < x + 4 && a.x > FX - 10);
+  }
+
+  function removeBomb(p) { p.dead = true; G.grid[p.row][p.col] = null; }
+  function explodeCherry(p) {
+    const cx = cellX(p.col), cy = rowY(p.row);
+    removeBomb(p);
+    Snd.play('boom');
+    G.booms.push({ kind: 'cherry', x: cx, y: cy, t: 0, dur: 0.75 });
+    G.quake = Math.max(G.quake, 0.4);
+    G.fx.push({ kind: 'txt', text: 'BUMM!', x: cx, y: cy - 26, vx: 0, vy: -25, g: 0, life: 1, max: 1, color: '#ffd93b', size: 20 });
+    for (let i = 0; i < 14; i++) { const a = Math.random() * Math.PI * 2, v = rnd(30, 90); G.fx.push({ kind: 'px', x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, g: 60, life: 0.9, max: 0.9, color: i % 2 ? '#ff9a1f' : '#ffd93b', size: 4 }); }
+    let scared = false;
+    for (const a of G.animals) {
+      if (!active(a) || Math.abs(a.row - p.row) > 1 || Math.abs(a.x - cx) > CELL * 1.6) continue;
+      if (ANIMALS[a.type].boss) { a.hp -= 20; a.flash = 1; if (a.hp <= 0) defeat(a, 'berry'); continue; }
+      a.state = 'flee'; a.t = 0; a.slowT = 0; a.y = 0; a.target = null; scared = true;
+    }
+    if (scared) Snd.play('flee');
+  }
+  function explodeAtom(p) {
+    const cx = cellX(p.col), cy = rowY(p.row);
+    removeBomb(p);
+    Snd.play('bigboom');
+    G.booms.push({ kind: 'atom', x: cx, y: rowBottom(p.row), t: 0, dur: 2.8 });
+    G.quake = Math.max(G.quake, 0.9);
+    const cs = ['#ff8fbd', '#ffd93b', '#a3e86a', '#66dcf2', '#dcb3f7', '#ffffff'];
+    for (let i = 0; i < 40; i++) { const a = Math.random() * Math.PI * 2, v = rnd(40, 160); G.fx.push({ kind: 'px', x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 30, g: 40, life: rnd(1, 2), max: 2, color: cs[i % cs.length], size: 3 }); }
+    for (const a of G.animals) {
+      if (!active(a)) continue;
+      if (ANIMALS[a.type].boss) { a.hp -= 25; a.flash = 1; if (a.hp <= 0) defeat(a, 'berry'); continue; }
+      if (a.state === 'under') a.state = 'walk';
+      a.state = 'butterfly'; a.t = rnd(0, 0.5); a.slowT = 0; a.y = 0; a.target = null;
+    }
   }
 
   function updatePlant(p, dt) {
@@ -284,6 +336,25 @@
           G.shots.push({ kind: 'bubble', row: p.row, x: x + 12, vx: 105 });
           Snd.play('bubble');
         }
+        break;
+      case 'doppel':
+        p.t2 -= dt;
+        if (p.t <= 0 && enemyAhead(p.row, x)) {
+          p.t = PLANTS.doppel.rate; p.anim = 0.22;
+          G.shots.push({ kind: 'berry', row: p.row, x: x + 14, vx: 170 });
+          Snd.play('shoot');
+        }
+        if (p.t2 <= 0 && enemyBehind(p.row, x)) {
+          p.t2 = PLANTS.doppel.rate; p.anim = 0.22;
+          G.shots.push({ kind: 'berry', row: p.row, x: x - 14, vx: -170 });
+          Snd.play('shoot');
+        }
+        break;
+      case 'kirsche':
+        if (p.t <= 0) explodeCherry(p);
+        break;
+      case 'atompilz':
+        if (p.t <= 0) explodeAtom(p);
         break;
       case 'mampfi':
         if (p.state === 'chew') {
@@ -370,6 +441,7 @@
         break;
       }
       case 'leave': a.flip = true; a.x += 50 * dt; a.y = -Math.abs(Math.sin(a.t * 9)) * 6; if (a.x > W + 40) a.dead = true; break;
+      case 'flee': a.flip = true; a.x += 120 * dt; a.y = -Math.abs(Math.sin(a.t * 12)) * 9; if (a.x > W + 40) a.dead = true; break;
       case 'thief': a.flip = true; a.x += 60 * dt; a.y = -Math.abs(Math.sin(a.t * 10)) * 4; if (a.x > W + 40) a.dead = true; break;
       case 'float': a.y -= 28 * dt; a.x += Math.sin(a.t * 3) * 10 * dt; if (rowBottom(a.row) + a.y < -40) a.dead = true; break;
       case 'gulp': if (a.t > 0.45) { a.state = 'fly'; a.t = 0; Snd.play('spit'); Snd.play('giggle'); } break;
@@ -423,7 +495,7 @@
         const hw = ANIMALS[a.type].boss ? 22 : 12;
         if (s.x >= a.x - hw && s.x <= a.x + hw) { hitAnimal(a, s); s.dead = true; break; }
       }
-      if (s.x > W + 20) s.dead = true;
+      if (s.x > W + 20 || s.x < -20) s.dead = true;
     }
     G.shots = G.shots.filter((s) => !s.dead);
     for (const a of G.animals) updateAnimal(a, dt);
@@ -431,6 +503,9 @@
     updateSuns(dt);
     G.fx = updateFx(G.fx, dt);
     if (G.banner > 0) G.banner -= dt;
+    for (const b of G.booms) b.t += dt;
+    G.booms = G.booms.filter((b) => b.t < b.dur);
+    if (G.quake > 0) G.quake = Math.max(0, G.quake - dt);
     for (const k in G.shake) G.shake[k] = Math.max(0, G.shake[k] - dt);
     if (!G.result) {
       if (G.lives <= 0) { G.endT += dt; if (G.endT > 1.2) endLevel(false); }
@@ -673,6 +748,12 @@
     const age = G.time - p.born;
     if (age < 0.25) { o.sy = age / 0.25; o.sx = age / 0.25; }
     if (p.type === 'schnapp' && p.anim > 0) name = 'schnapp2';
+    if (p.type === 'doppel' && p.anim > 0) name = 'doppel2';
+    if (p.type === 'kirsche' || p.type === 'atompilz') {
+      const f = 1 - Math.max(0, p.t) / PLANTS[p.type].fuse;
+      o.sx = o.sy = 1 + f * (p.type === 'atompilz' ? 0.35 : 0.25) + Math.sin(T * 25) * 0.04 * f;
+      o.flash = Math.sin(T * (10 + f * 30)) > 0.3 ? 0.4 + f * 0.4 : 0;
+    }
     if (p.type === 'blubber' && p.anim > 0) name = 'blubber2';
     if (p.type === 'mampfi') {
       if (p.state === 'chew') { name = 'mampfi2'; o.sy = 1 + Math.sin(T * 10) * 0.06; o.sx = 1 - Math.sin(T * 10) * 0.04; }
@@ -700,12 +781,14 @@
     if (a.type === 'raupe' && a.state === 'walk') o.sx = 1 + Math.sin(a.t * 8) * 0.08;
     if (a.state === 'butterfly') { name = 'schmetterling'; o.sx = 0.3 + Math.abs(Math.sin(a.t * 12)) * 0.7; }
     if (a.state === 'fly') { o.rot = a.rot; o.center = true; o.dy = -20; }
-    if (a.state === 'walk' || a.state === 'eat' || a.state === 'leave' || a.state === 'thief') {
+    if (a.state === 'flee') o.rot = -0.15;
+    if (a.state === 'walk' || a.state === 'eat' || a.state === 'leave' || a.state === 'thief' || a.state === 'flee') {
       ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.ellipse(a.x, ground, d.boss ? 26 : 13, 3.5, 0, 0, Math.PI * 2); ctx.fill();
     }
     spr(name, a.x, yb + (o.dy || 0), 2, o);
     if (a.state === 'float' || a.slowT > 0) spr('bigbubble', a.x, yb + 7, d.boss ? 2.6 : 1.7, { alpha: 0.9, sx: 1 + Math.sin(a.t * 5) * 0.05 });
     if (a.carrot) spr('carrot', a.x - 8, yb - 14, 1.3, { rot: -0.6 });
+    if (a.state === 'flee') { txt('!', a.x + 4, yb - (d.boss ? 70 : 44), 16, '#ffd93b'); ctx.fillStyle = '#9fe8ff'; ctx.beginPath(); ctx.ellipse(a.x + 14, yb - 30, 2, 3, 0, 0, Math.PI * 2); ctx.fill(); }
     if (d.boss && targetable(a)) {
       rrect(a.x - 24, yb - 72, 48, 6, 3, '#1d1a2f');
       rrect(a.x - 23, yb - 71, 46 * Math.max(0, a.hp / a.max), 4, 2, '#ffd93b');
@@ -742,9 +825,11 @@
     roundBtn(W - 22, 17, 13, '#ffd93b', 'pause', () => { G.paused = true; });
   }
 
+  // Kartenbreite so, dass alle Pflanzen + Schaufel in die Leiste passen
+  function cardW() { const n = G.L.plants.length; return Math.max(30, Math.min(42, (W - 20 - 4 * n) / (n + 1))); }
   function drawTray() {
     drawTrayBg();
-    const y0 = H - TRAY;
+    const y0 = H - TRAY, cw = cardW(), k = cw / 42;
     let x = 6;
     const list = G.L.plants.concat(['shovel']);
     for (const t of list) {
@@ -753,20 +838,55 @@
       const sel = G.sel === t;
       const sh = G.shake[t] > 0 ? Math.sin(T * 60) * 3 : 0;
       const cy = y0 + 5 - (sel ? 3 : 0), cx = x + sh;
-      rrect(cx, cy, 42, 43, 6, sel ? '#fff7b0' : '#f3e0b5', sel ? '#ff9a1f' : '#1d1a2f', sel ? 3 : 2);
+      rrect(cx, cy, cw, 43, 6, sel ? '#fff7b0' : '#f3e0b5', sel ? '#ff9a1f' : '#1d1a2f', sel ? 3 : 2);
       if (isPlant) {
         const d = PLANTS[t];
-        spr(t, cx + 21, cy + 31, 1.45);
-        spr('sun', cx + 10, cy + 37, 0.6, { center: true });
-        txt(String(d.cost), cx + 26, cy + 37, 10, '#5a3a00', 'center', null);
+        spr(t, cx + cw / 2, cy + 31, 1.45 * Math.max(0.85, k));
+        spr('sun', cx + 9 * k, cy + 37, 0.6 * k, { center: true });
+        txt(String(d.cost), cx + cw / 2 + 5 * k, cy + 37, 10 * Math.max(0.85, k), '#5a3a00', 'center', null);
         const cd = G.cd[t] > 0 ? G.cd[t] / d.cd : 0;
-        if (G.sun < d.cost) rrect(cx + 1, cy + 1, 40, 41, 5, 'rgba(40,30,20,0.45)');
-        if (cd > 0) { ctx.fillStyle = 'rgba(40,30,20,0.45)'; ctx.fillRect(cx + 1, cy + 1, 40, 41 * cd); }
+        if (G.sun < d.cost) rrect(cx + 1, cy + 1, cw - 2, 41, 5, 'rgba(40,30,20,0.45)');
+        if (cd > 0) { ctx.fillStyle = 'rgba(40,30,20,0.45)'; ctx.fillRect(cx + 1, cy + 1, cw - 2, 41 * cd); }
       } else {
-        spr('shovel', cx + 21, cy + 36, 1.7);
+        spr('shovel', cx + cw / 2, cy + 36, 1.7 * k);
       }
-      button(cx, cy, 42, 46, () => selectCard(t));
-      x += 46;
+      button(cx, cy, cw, 46, () => selectCard(t));
+      x += cw + 4;
+    }
+  }
+
+  function drawBooms() {
+    for (const b of G.booms) {
+      const f = b.t / b.dur;
+      if (b.kind === 'cherry') {
+        const r = 12 + f * 62;
+        ctx.globalAlpha = Math.max(0, 1 - f);
+        const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, r);
+        g.addColorStop(0, '#fffbe0'); g.addColorStop(0.35, '#ffd93b'); g.addColorStop(0.75, '#ff9a1f'); g.addColorStop(1, 'rgba(238,59,82,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x, b.y, r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3 * (1 - f); ctx.beginPath(); ctx.arc(b.x, b.y, r * 1.1, 0, Math.PI * 2); ctx.stroke();
+        ctx.globalAlpha = 1;
+      } else {
+        // Atompilz: Blitz + bunte Pilzwolke
+        if (b.t < 0.45) { ctx.fillStyle = 'rgba(255,255,255,' + (1 - b.t / 0.45) * 0.9 + ')'; ctx.fillRect(0, 0, W, H); }
+        const rise = Math.min(1, b.t / 1.1), fade = b.t > 1.8 ? 1 - (b.t - 1.8) / (b.dur - 1.8) : 1;
+        const top = b.y - 30 - rise * (b.y - TOP - 40), capR = 22 + rise * 30;
+        ctx.globalAlpha = Math.max(0, fade) * 0.9;
+        const sg = ctx.createLinearGradient(0, top, 0, b.y);
+        sg.addColorStop(0, '#ffd3ec'); sg.addColorStop(1, '#fff3c4');
+        ctx.fillStyle = sg; ctx.beginPath();
+        ctx.moveTo(b.x - 9 - rise * 6, b.y); ctx.quadraticCurveTo(b.x - 6, (top + b.y) / 2, b.x - 10, top + capR * 0.5);
+        ctx.lineTo(b.x + 10, top + capR * 0.5); ctx.quadraticCurveTo(b.x + 6, (top + b.y) / 2, b.x + 9 + rise * 6, b.y); ctx.closePath(); ctx.fill();
+        const cs = ['#ff8fbd', '#ffd93b', '#a3e86a', '#66dcf2', '#dcb3f7'];
+        for (let i = 0; i < 9; i++) {
+          const a = Math.PI + (i / 8) * Math.PI, rr = capR * (0.55 + (i % 2) * 0.12);
+          ctx.fillStyle = cs[i % cs.length];
+          ctx.beginPath(); ctx.arc(b.x + Math.cos(a) * capR * 0.8, top + Math.sin(a) * capR * 0.45 + capR * 0.3, rr * 0.55, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(b.x, top + capR * 0.25, capR * 0.6, capR * 0.35, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+        if (b.t < 1.2) txt('BUMM!', b.x, top - 6, 26 + rise * 6, '#ffd93b');
+      }
     }
   }
 
@@ -783,7 +903,7 @@
   function drawTutorial() {
     if (G.tut < 0 || G.paused || G.result) return;
     let x = null, y = null;
-    if (G.tut === 0) { const i = G.L.plants.indexOf('schnapp'); x = 6 + i * 46 + 21; y = H - TRAY + 10; }
+    if (G.tut === 0) { const i = G.L.plants.indexOf('schnapp'), cw = cardW(); x = 6 + i * (cw + 4) + cw / 2; y = H - TRAY + 10; }
     else if (G.tut === 1) { x = cellX(1); y = rowY(Math.floor(LANES / 2)); ctx.fillStyle = 'rgba(255,255,255,' + (0.25 + Math.sin(T * 6) * 0.15) + ')'; ctx.fillRect(FX + CELL, TOP + Math.floor(LANES / 2) * CELL, CELL, CELL); }
     else if (G.tut === 2) { const s = G.suns.find((s) => s.state !== 'fly'); if (s) { x = s.x; y = s.y + 6; } }
     if (x === null) return;
@@ -792,6 +912,9 @@
   }
 
   function drawPlay() {
+    const q = G.quake > 0 && !G.paused ? G.quake * 6 : 0;
+    ctx.save();
+    if (q) ctx.translate(rnd(-q, q), rnd(-q, q));
     drawField(G.lives);
     if (G.sel && G.sel !== 'shovel') {
       ctx.fillStyle = 'rgba(255,255,255,' + (0.1 + Math.sin(T * 5) * 0.06) + ')';
@@ -807,7 +930,9 @@
     }
     drawShots();
     for (const a of G.animals) if (a.state === 'fly' || a.state === 'float' || a.state === 'butterfly') drawAnimal(a);
+    drawBooms();
     drawFx(G.fx);
+    ctx.restore();
     drawSuns();
     drawBanner();
     drawHud();
@@ -1018,6 +1143,14 @@
     const cnt = (r, t) => G.grid[r].filter((p) => p && p.type === t).length;
     const threat = [...new Set(G.animals.filter(active).map((a) => a.row))];
     for (const r of threat) if (!cnt(r, 'schnapp') && tryP('schnapp', r, 1)) return;
+    const act = G.animals.filter((a) => active(a) && a.x < fieldR());
+    if (act.length >= 5) for (let r = 0; r < LANES; r++) for (let c = 4; c < G.cols; c++) if (tryP('atompilz', r, c)) return;
+    for (const a of act) {
+      const near = act.filter((b) => Math.abs(b.row - a.row) <= 1 && Math.abs(b.x - a.x) < CELL * 1.5).length;
+      const c = Math.max(0, Math.min(G.cols - 1, Math.floor((a.x - FX) / CELL)));
+      if (near >= 2 && tryP('kirsche', a.row, c)) return;
+    }
+    for (const r of threat) if (G.animals.some((a) => a.row === r && a.type === 'maulwurf') && !cnt(r, 'doppel') && tryP('doppel', r, 3)) return;
     const flowers = G.grid.flat().filter((p) => p && p.type === 'sonne').length;
     if (flowers < Math.min(LANES, 4)) for (let r = 0; r < LANES; r++) if (tryP('sonne', r, 0)) return;
     for (const r of threat) {
@@ -1092,6 +1225,17 @@
       if (kind === 'win') { G.result = 'win'; G.stars = 2; screen = 'win'; endTime = -5; G.level = +(qs.get('level') || 1) - 1; }
       if (kind === 'lose') { G.result = 'lose'; screen = 'lose'; }
       if (qs.has('sel')) G.sel = qs.get('sel');
+      if (qs.has('place')) {
+        const t = qs.get('place'), r = Math.floor(LANES / 2);
+        let c = 4; while (c < G.cols - 1 && G.grid[r][c]) c++;
+        if (G.grid[r][c]) G.grid[r][c] = null;
+        G.sun = 999; G.cd[t] = 0;
+        for (let i = 0; i < 4; i++) G.animals.push({ type: ['hase', 'schnecke', 'raupe', 'waschbaer'][i], row: Math.max(0, Math.min(LANES - 1, r - 1 + (i % 3))), x: cellX(c) + 10 + i * 12, hp: 4, max: 4, state: 'walk', t: i, slowT: 0, y: 0, rot: 0, flash: 0, flip: false, eatS: 0, popX: 0 });
+        placePlant(t, r, c);
+        const after = +(qs.get('after') || 0);
+        for (let tt = 0; tt < after; tt += 1 / 30) update(1 / 30);
+        G.result = null; screen = 'play';
+      }
     }
   }
 

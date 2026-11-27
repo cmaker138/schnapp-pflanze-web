@@ -86,6 +86,13 @@ window.SPR = (function () {
   // ---------- Pflanzen ----------
   function schnapp(open) {
     stem(10);
+    head(9, 8, 6.3, open, false);
+    pot();
+  }
+  // Schnapp-Kopf; gezeichnet im Original-Maß (Mitte 9/8, Radius 6.3) und auf (hx, hy, hr) skaliert, flip = schaut nach links
+  function head(hx, hy, hr, open, flip) {
+    const s = hr / 6.3;
+    X.save(); X.translate(hx, hy); X.scale(flip ? -s : s, s); X.translate(-9, -8);
     const cx = 9, cy = 8, r = 6.3, vx = 10.2, vy = 8.6;
     const th = open ? 0.95 : 0.6;
     const pU = [cx + Math.cos(-th) * r, cy + Math.sin(-th) * r], pL = [cx + Math.cos(th) * r, cy + Math.sin(th) * r];
@@ -111,7 +118,46 @@ window.SPR = (function () {
     tooth(vx, vy, pU[0], pU[1], 3, true);
     tooth(vx, vy, pL[0], pL[1], 3, false);
     eye(7.8, 4.6, 1.9, 0.5, 0.1);
+    X.restore();
+  }
+  function doppel(open) {
+    X.beginPath(); X.moveTo(10, 16); X.lineTo(10, 12.4); X.quadraticCurveTo(10, 10.6, 6.4, 10); X.moveTo(10, 12.4); X.quadraticCurveTo(10, 10.6, 13.6, 10);
+    X.lineWidth = 1.6; X.strokeStyle = col('G'); X.lineCap = 'round'; X.lineJoin = 'round'; X.stroke();
+    X.lineWidth = 0.9; X.strokeStyle = col('g'); X.stroke();
+    leaf(9.8, 14.4, 4.4, Math.PI + 0.3); leaf(10.2, 14.4, 4.4, -0.3);
+    head(5.6, 7, 4.5, open, true);
+    head(14.4, 7, 4.5, open, false);
     pot();
+  }
+  function kirsche() {
+    X.beginPath(); X.moveTo(6.8, 10); X.quadraticCurveTo(7.4, 5.6, 11, 3.4); X.moveTo(13.2, 11); X.quadraticCurveTo(13.4, 6.6, 11, 3.4);
+    X.lineWidth = 0.95; X.strokeStyle = INK; X.lineCap = 'round'; X.stroke(); X.lineWidth = 0.5; X.strokeStyle = col('G'); X.stroke();
+    leaf(11, 3.5, 4.2, -0.35);
+    poly(starPath(10.6, 2.4, 1.6, 0.6), '#ffe14a', false);
+    ell(10.6, 2.4, 0.5, 0.5, '#ffffff', false);
+    const face = (x, y) => {
+      dot(x - 1.2, y - 0.3, 0.5); dot(x + 1.2, y - 0.3, 0.5);
+      stroke([[x - 2, y - 1.6], [x - 0.7, y - 1.1]], INK, 0.38); stroke([[x + 2, y - 1.6], [x + 0.7, y - 1.1]], INK, 0.38);
+      X.beginPath(); X.moveTo(x - 1.3, y + 1); X.quadraticCurveTo(x, y + 2.3, x + 1.3, y + 1); X.closePath(); fillStroke(col('R'));
+    };
+    ball(6.8, 13.6, 4.2, 4.1, 'r', '#ff9aa8', 'R'); shine(5.2, 11.4, 1.1, 0.6, 0.6); face(6.8, 13.8);
+    ball(13.2, 14.6, 4.2, 4.1, 'r', '#ff9aa8', 'R'); shine(11.6, 12.4, 1.1, 0.6, 0.6); face(13.2, 14.8);
+  }
+  function atompilz() {
+    X.beginPath(); X.moveTo(7, 18.8); X.quadraticCurveTo(6.2, 13.4, 7.6, 10.4); X.lineTo(12.4, 10.4); X.quadraticCurveTo(13.8, 13.4, 13, 18.8); X.closePath();
+    fillStroke(grad(10, 14.5, 5, '#fff3dc', '#ffffff', '#e2c08c'));
+    dot(8.7, 14, 0.55); dot(11.3, 14, 0.55);
+    arcLine(10, 15, 1.2, 0.35, Math.PI - 0.35, INK, 0.38);
+    blush(7.8, 15.6, 0.7); blush(12.2, 15.6, 0.7);
+    X.save();
+    X.beginPath(); X.moveTo(1.2, 11); X.bezierCurveTo(1.2, 1.6, 18.8, 1.6, 18.8, 11); X.quadraticCurveTo(10, 13.2, 1.2, 11); X.closePath();
+    fillStroke(grad(10, 6.5, 9, '#7b4fe0', '#c0a8ff', '#3a2088'));
+    X.clip();
+    ell(4.4, 8.6, 1.3, 1.1, '#a6ff7a', false); ell(15.6, 8.4, 1.2, 1, '#a6ff7a', false); ell(8, 3.9, 0.9, 0.7, '#a6ff7a', false); ell(14, 4.6, 0.7, 0.6, '#a6ff7a', false);
+    shine(5.6, 5.2, 1.8, 0.7, 0.4);
+    X.restore();
+    for (const a of [0, Math.PI / 3, -Math.PI / 3]) { X.beginPath(); X.ellipse(10.4, 7.6, 3, 1.05, a, 0, Math.PI * 2); X.lineWidth = 0.38; X.strokeStyle = '#ffd93b'; X.stroke(); }
+    ell(10.4, 7.6, 0.65, 0.65, '#ffd93b', false);
   }
   function mampfi(chew) {
     leaf(9, 17.6, 5.5, Math.PI + 0.15, 'G'); leaf(11, 17.6, 5.5, -0.15, 'G');
@@ -363,7 +409,9 @@ window.SPR = (function () {
     schnapp: [20, 20, () => schnapp(false)], schnapp2: [20, 20, () => schnapp(true)],
     mampfi: [20, 20, () => mampfi(false)], mampfi2: [20, 20, () => mampfi(true)],
     blubber: [20, 20, () => blubber(false)], blubber2: [20, 20, () => blubber(true)],
-    sonne: [20, 20, sonne], kaktus: [20, 20, kaktus], schnecke: [20, 20, schnecke], hase: [20, 20, hase],
+    sonne: [20, 20, sonne], kaktus: [20, 20, kaktus],
+    doppel: [20, 20, () => doppel(false)], doppel2: [20, 20, () => doppel(true)],
+    kirsche: [20, 20, kirsche], atompilz: [20, 20, atompilz], schnecke: [20, 20, schnecke], hase: [20, 20, hase],
     maulwurf: [20, 20, maulwurf], mound: [20, 20, mound], raupe: [20, 20, raupe], schmetterling: [20, 20, schmetterling],
     waschbaer: [20, 20, waschbaer], dachs: [32, 32, dachs]
   };
